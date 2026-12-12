@@ -35,7 +35,7 @@ export default function TabLayout() {
           ),
           headerRight: () => (
             <Link href="/modal" asChild>
-              <Pressable style={{ marginRight: 15 }}>
+              <Pressable accessibilityLabel="Information" style={{ marginRight: 15 }}>
                 {({ pressed }) => (
                   <SymbolView
                     name={{ ios: 'info.circle', android: 'info', web: 'info' }}

@@ -23,6 +23,15 @@ describe('app navigation', () => {
     expect(screen.getByRole('heading', { name: 'Tab Two' })).toBeOnTheScreen();
   });
 
+  it('opens the modal from the information button in the header', async () => {
+    const user = userEvent.setup();
+    await renderRouter(APP_DIR);
+
+    await user.press(screen.getByRole('link', { name: 'Information' }));
+
+    expect(screen).toHavePathname('/modal');
+  });
+
   it('leads back home from an unknown URL', async () => {
     const user = userEvent.setup();
     await renderRouter(APP_DIR, { initialUrl: '/unknown' });
