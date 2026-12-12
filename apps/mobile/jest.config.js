@@ -9,6 +9,9 @@ module.exports = {
   testMatch: ['**/*.test.{ts,tsx}'],
   testPathIgnorePatterns: ['/node_modules/', ...generatedDirs.map((dir) => `<rootDir>/${dir}/`)],
 
+  // The default of 5 s is too short for the first render on a busy machine or without cache.
+  testTimeout: 15_000,
+
   // Do not use `resetMocks`: it wipes the implementations that the preset gives to its own mocks.
   clearMocks: true,
   restoreMocks: true,
