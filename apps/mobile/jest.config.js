@@ -14,7 +14,7 @@ module.exports = {
   restoreMocks: true,
 
   // Lists every source file, so files without tests show up as uncovered.
-  collectCoverageFrom: ['{app,constants,src}/**/*.{ts,tsx}', '!**/*.d.ts', '!**/*.test.{ts,tsx}'],
+  collectCoverageFrom: ['{app,src}/**/*.{ts,tsx}', '!**/*.d.ts', '!**/*.test.{ts,tsx}'],
   coverageDirectory: 'coverage',
   coverageReporters: ['text', 'lcovonly', 'html'],
 };

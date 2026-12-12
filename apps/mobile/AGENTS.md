@@ -40,15 +40,29 @@ Run `yarn run check`, which includes the tests, before declaring any task done. 
 ```text
 apps/mobile/     this app (workspace `mobile`)
   app/           Expo Router routes
-  src/           non-route code: components, features, hooks, services, stores, theme, types
-  constants/     shared constants
-  __tests__/     integration tests for the routes in `app/`
+  src/shared/    code used by more than one feature: components, constants, hooks
+  tests/         tests for the routes in `app/` and tests that cross modules
   assets/        fonts and images
-  docs/          architecture, decisions, requirements
+  docs/          architecture and decision records (`adr/`)
 packages/        shared workspaces (none yet)
 ```
 
 Prettier, EditorConfig and Git attributes are configured once, at the repository root. ESLint, TypeScript and Jest are configured in `apps/mobile`. The backend will live in a separate repository — do not add backend code here.
+
+## Architecture
+
+Read `docs/architecture/mobile.md` before adding a feature, a layer or a top-level folder. The reasons are in `docs/adr/0002-mobile-architecture.md`.
+
+- **Modules:** routes in `app/`, product code in `src/features/<name>/`, code that different features really share in `src/shared/`, composition and cross-cutting mechanisms in `src/core/`. Create a folder only when it has content. `features/` and `core/` do not exist yet.
+- **Routes stay thin:** read params, pick the screen, hand over dependencies. No business rules, persistence or HTTP.
+- **Layers are optional:** a feature creates only the ones it needs among `domain`, `application`, `infrastructure` and `presentation`. A screen without its own rules needs only `presentation`.
+- **Dependencies point to the domain:** `presentation` and `infrastructure` may import `application` and `domain`, `application` may import `domain`, `domain` imports none of them. `presentation` and `infrastructure` never import each other.
+- `domain` and `application` are plain TypeScript: no React, React Native or Expo.
+- `src/` never imports from `app/`, `shared` never imports a feature, and there are no import cycles.
+- One feature uses another only through its public `index.ts`. Concrete implementations are chosen only in `src/core/` and passed as parameters or props.
+- ESLint enforces the layer, route, `shared` and cycle rules. The others depend on review. If a rule blocks legitimate work, propose changing the rule and the ADR instead of disabling it.
+- No abstraction without a concrete problem: no generic repositories, base classes, pass-through use cases or interfaces with a single trivial use.
+- State library, HTTP client, authentication and backend technology are **open decisions**. Do not pick one without authorization.
 
 ## Formatting & line endings
 
@@ -59,7 +73,7 @@ Prettier, EditorConfig and Git attributes are configured once, at the repository
 
 Jest 30 with the `jest-expo` preset, plus React Native Testing Library 14 and its built-in matchers. Tests run as iOS, but write them to hold on Android too: some roles differ (a tab is a `button` on iOS and a `tab` on Android).
 
-- **Location:** next to the file under test. Never put tests in `app/`, because Expo Router treats its files as routes — tests for screens and navigation go in `__tests__/`.
+- **Location:** next to the file under test. Never put tests in `app/`, because Expo Router treats its files as routes — tests for screens and navigation go in `tests/`.
 - **Naming:** `*.test.ts` for functions and modules, `*.test.tsx` for components, `*.integration.test.ts(x)` when several modules are tested together. Jest ignores any other name.
 - **Strategy:** test observable behavior — what the user sees and what happens when they interact — not internal state or implementation details. Query by role, accessible name or text before anything else. Do not use snapshots as the main strategy.
 - **Async API:** `render`, `renderHook`, `renderRouter` and user events return promises. Always `await` them.
@@ -70,8 +84,8 @@ Jest 30 with the `jest-expo` preset, plus React Native Testing Library 14 and it
 
 ## Navigation & Routing
 
-- Use **Expo Router** for all navigation. Routes live in `app/` — every file there is a screen, `_layout.tsx` files define navigators. Keep non-route code (components, hooks, services) in `src/`, outside `app/`.
-- The `@/*` import alias resolves to `src/*` first, then to `apps/mobile/*` (`@/components/Themed` → `src/components/Themed`, `@/constants/Colors` → `constants/Colors`).
+- Use **Expo Router** for all navigation. Routes live in `app/` — every file there is a screen, `_layout.tsx` files define navigators. Keep non-route code in `src/`, outside `app/`.
+- `@/*` is the only import alias and resolves to `src/*` (`@/shared/components/Themed` → `src/shared/components/Themed`). Use relative paths inside the same folder or feature. It is defined once, in `tsconfig.json`; Metro, Jest and ESLint read it from there.
 - Import `Link`, `router`, and `useLocalSearchParams` from `expo-router`.
 - Docs: https://docs.expo.dev/router/introduction.md
 

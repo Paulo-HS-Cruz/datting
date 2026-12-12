@@ -1,4 +1,4 @@
-import Colors from '@/constants/Colors';
+import Colors from '@/shared/constants/Colors';
 
 describe('Colors', () => {
   it('defines the same color names for the light and dark themes', () => {

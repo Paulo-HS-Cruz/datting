@@ -5,9 +5,9 @@ import {
   type ViewProps as NativeViewProps,
 } from 'react-native';
 
-import { useColorScheme } from './useColorScheme';
+import { useColorScheme } from '@/shared/hooks/useColorScheme';
 
-import Colors from '@/constants/Colors';
+import Colors from '@/shared/constants/Colors';
 
 type ThemeProps = {
   lightColor?: string;

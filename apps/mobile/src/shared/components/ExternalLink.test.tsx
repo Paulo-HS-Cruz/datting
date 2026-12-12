@@ -1,7 +1,7 @@
 import { render, screen, userEvent } from '@testing-library/react-native';
 import * as WebBrowser from 'expo-web-browser';
 
-import { ExternalLink } from '@/components/ExternalLink';
+import { ExternalLink } from '@/shared/components/ExternalLink';
 
 // The in-app browser is native UI, so it is replaced at the module boundary.
 jest.mock('expo-web-browser', () => ({ openBrowserAsync: jest.fn() }));

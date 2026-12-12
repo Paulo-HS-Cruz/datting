@@ -1,8 +1,8 @@
 import { render, renderHook, screen } from '@testing-library/react-native';
 import * as ReactNative from 'react-native';
 
-import { Text, useThemeColor } from '@/components/Themed';
-import Colors from '@/constants/Colors';
+import { Text, useThemeColor } from '@/shared/components/Themed';
+import Colors from '@/shared/constants/Colors';
 
 function setDeviceColorScheme(scheme: 'light' | 'dark') {
   jest.spyOn(ReactNative, 'useColorScheme').mockReturnValue(scheme);
