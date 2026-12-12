@@ -12,9 +12,13 @@
     "ios": "yarn workspace mobile ios",
     "lint": "yarn workspace mobile lint",
     "typecheck": "yarn workspace mobile tsc --noEmit",
+    "test": "yarn workspace mobile test",
+    "test:watch": "yarn workspace mobile test:watch",
+    "test:coverage": "yarn workspace mobile test:coverage",
+    "test:ci": "yarn workspace mobile test:ci",
     "format": "prettier . --write",
     "format:check": "prettier . --check",
-    "check": "yarn lint && yarn typecheck && yarn format:check"
+    "check": "yarn lint && yarn typecheck && yarn format:check && yarn test"
   },
   "devDependencies": {
     "prettier": "3.10.2"

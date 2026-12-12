@@ -11,6 +11,9 @@ yarn.lock
 *.tsbuildinfo
 expo-env.d.ts
 
+# Test coverage reports
+coverage/
+
 # Build output
 dist/
 web-build/

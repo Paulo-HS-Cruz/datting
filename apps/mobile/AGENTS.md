@@ -22,14 +22,18 @@ yarn lint                                                # lint — warnings fai
 yarn typecheck                                           # typecheck
 yarn format                                              # format every supported file with Prettier
 yarn format:check                                        # check formatting without writing
-yarn run check                                           # lint + typecheck + format:check, stops at the first failure
+yarn test                                                # run every test once
+yarn test:watch                                          # re-run the tests affected by your changes
+yarn test:coverage                                       # run the tests and write reports to apps/mobile/coverage
+yarn test:ci                                             # non-interactive run for automation
+yarn run check                                           # lint + typecheck + format:check + test, stops at the first failure
 ```
 
-Always type `yarn run check`, never `yarn check`: the short form is a Yarn Classic built-in that only verifies the lockfile, so it reports success even when lint, types or formatting are broken.
+Always type `yarn run check`, never `yarn check`: the short form is a Yarn Classic built-in that only verifies the lockfile, so it reports success even when lint, types, formatting or tests are broken.
 
 `npx` is only for one-off CLIs that are not project dependencies. Run `npx expo-doctor` from `apps/mobile` to diagnose dependency and config issues.
 
-Run `yarn run check` before declaring any task done. It must exit with code 0.
+Run `yarn run check`, which includes the tests, before declaring any task done. It must exit with code 0.
 
 ## Repository structure
 
@@ -38,17 +42,31 @@ apps/mobile/     this app (workspace `mobile`)
   app/           Expo Router routes
   src/           non-route code: components, features, hooks, services, stores, theme, types
   constants/     shared constants
+  __tests__/     integration tests for the routes in `app/`
   assets/        fonts and images
   docs/          architecture, decisions, requirements
 packages/        shared workspaces (none yet)
 ```
 
-Prettier, EditorConfig and Git attributes are configured once, at the repository root. ESLint and TypeScript are configured in `apps/mobile`. The backend will live in a separate repository — do not add backend code here.
+Prettier, EditorConfig and Git attributes are configured once, at the repository root. ESLint, TypeScript and Jest are configured in `apps/mobile`. The backend will live in a separate repository — do not add backend code here.
 
 ## Formatting & line endings
 
 - Prettier owns formatting and ESLint owns code quality. Do not add formatting rules to ESLint. Conventions live in `.prettierrc.json`; run `yarn format` instead of formatting by hand.
 - Text files use LF on every OS, enforced by `.gitattributes`, `.editorconfig` and Prettier. Only `.bat` and `.cmd` use CRLF.
+
+## Testing
+
+Jest 30 with the `jest-expo` preset, plus React Native Testing Library 14 and its built-in matchers. Tests run as iOS, but write them to hold on Android too: some roles differ (a tab is a `button` on iOS and a `tab` on Android).
+
+- **Location:** next to the file under test. Never put tests in `app/`, because Expo Router treats its files as routes — tests for screens and navigation go in `__tests__/`.
+- **Naming:** `*.test.ts` for functions and modules, `*.test.tsx` for components, `*.integration.test.ts(x)` when several modules are tested together. Jest ignores any other name.
+- **Strategy:** test observable behavior — what the user sees and what happens when they interact — not internal state or implementation details. Query by role, accessible name or text before anything else. Do not use snapshots as the main strategy.
+- **Async API:** `render`, `renderHook`, `renderRouter` and user events return promises. Always `await` them.
+- **Mocks:** mock only the boundary the test cannot cross (native UI, network, device settings), inside the test file that needs it. Do not add global mocks or mock the code under test. Mocks are cleared and spies restored before each test.
+- **Coverage:** counts every source file, tested or not. There is no minimum; do not exclude relevant code to raise the number. Baseline on 2026-12-12: 79.03% statements, 59.09% branches, 72.41% functions, 81.66% lines.
+- Never commit `.only`, `.skip` or a test disabled to make the suite pass.
+- When upgrading the SDK, set `@react-native/jest-preset` to the installed `react-native` version and `test-renderer` to the version `jest-expo` depends on. `expo install` picks the latest of both, which can be incompatible.
 
 ## Navigation & Routing
 
