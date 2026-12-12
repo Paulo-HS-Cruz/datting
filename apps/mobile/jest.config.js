@@ -16,5 +16,6 @@ module.exports = {
   // Lists every source file, so files without tests show up as uncovered.
   collectCoverageFrom: ['{app,src}/**/*.{ts,tsx}', '!**/*.d.ts', '!**/*.test.{ts,tsx}'],
   coverageDirectory: 'coverage',
-  coverageReporters: ['text', 'lcovonly', 'html'],
+  // CI shows `summary.txt` on the page of each run.
+  coverageReporters: ['text', 'lcovonly', 'html', ['text-summary', { file: 'summary.txt' }]],
 };

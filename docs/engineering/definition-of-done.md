@@ -1,0 +1,23 @@
+# Definição de pronto
+
+Uma alteração está pronta quando todos os itens que se aplicam a ela foram cumpridos. Um item não verificado é declarado como pendente, nunca como concluído.
+
+## Código
+
+- [ ] Atende ao que foi pedido e nada além disso.
+- [ ] Segue a [arquitetura](../../apps/mobile/docs/architecture/mobile.md) e o [Design System](../../apps/mobile/docs/architecture/design-system.md).
+- [ ] Não contém credenciais, dados pessoais ou código de depuração.
+- [ ] Não desativa regra de lint, tipo ou teste para passar.
+
+## Verificação
+
+- [ ] `yarn run check` termina com código 0.
+- [ ] O comportamento novo ou corrigido tem teste.
+- [ ] Mudança de interface foi vista em execução, nos temas claro e escuro. As plataformas usadas estão no pull request.
+- [ ] A verificação `Quality` passou no pull request.
+
+## Registro
+
+- [ ] A documentação afetada foi atualizada.
+- [ ] Decisão arquitetural nova tem ADR.
+- [ ] Riscos, limitações e pendências estão descritos no pull request.

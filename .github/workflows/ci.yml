@@ -1,0 +1,92 @@
+# Explained in docs/engineering/ci.md.
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# A new push to a pull request cancels the previous run. Runs on main are never cancelled.
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
+
+jobs:
+  quality:
+    name: Quality
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: yarn
+
+      - name: Set up Yarn
+        run: corepack enable yarn
+
+      - name: Install dependencies
+        run: yarn install --frozen-lockfile
+        env:
+          HUSKY: 0
+
+      # --frozen-lockfile ignores changes in the package.json of a workspace. This command does not.
+      - name: Check that yarn.lock is up to date
+        id: ready
+        run: yarn check --integrity
+
+      # From here on every check runs even if another one failed, so one run reports all problems.
+      - name: Lint
+        if: ${{ !cancelled() && steps.ready.outcome == 'success' }}
+        run: yarn lint
+
+      # Without these generated types, links to routes that do not exist pass the typecheck.
+      - name: Generate route types
+        if: ${{ !cancelled() && steps.ready.outcome == 'success' }}
+        run: yarn workspace mobile expo customize tsconfig.json
+
+      - name: Typecheck
+        if: ${{ !cancelled() && steps.ready.outcome == 'success' }}
+        run: yarn typecheck
+
+      - name: Check formatting
+        if: ${{ !cancelled() && steps.ready.outcome == 'success' }}
+        run: yarn format:check
+
+      - name: Test with coverage
+        if: ${{ !cancelled() && steps.ready.outcome == 'success' }}
+        run: yarn test:ci --coverage
+
+      - name: Check Expo dependencies
+        if: ${{ !cancelled() && steps.ready.outcome == 'success' }}
+        run: yarn workspace mobile expo install --check
+
+      - name: Publish the coverage summary
+        if: ${{ !cancelled() && hashFiles('apps/mobile/coverage/summary.txt') != '' }}
+        run: |
+          {
+            echo '## Test coverage'
+            echo '```text'
+            cat apps/mobile/coverage/summary.txt
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload the coverage report
+        if: ${{ !cancelled() && hashFiles('apps/mobile/coverage/summary.txt') != '' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: coverage
+          path: apps/mobile/coverage/
+          retention-days: 7

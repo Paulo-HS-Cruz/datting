@@ -1,0 +1,35 @@
+# Datting
+
+Yarn Classic (1.x) monorepo. The mobile app is the only workspace today: read `apps/mobile/AGENTS.md` before working on it. It has the commands, architecture, design system and testing rules.
+
+This file covers what applies to the whole repository. The details are in `docs/engineering/`.
+
+| Document                                      | Read it before                                             |
+| --------------------------------------------- | ---------------------------------------------------------- |
+| `docs/engineering/development-environment.md` | changing Node.js, Yarn or anything related to installation |
+| `docs/engineering/git-workflow.md`            | committing, or changing hooks, lint-staged or Commitlint   |
+| `docs/engineering/ci.md`                      | changing `.github/`, or investigating a failure in the CI  |
+| `docs/engineering/definition-of-done.md`      | declaring a task done                                      |
+
+## Git
+
+- Never commit, push, create or rename branches, or change remote settings without explicit authorization. An authorization covers only what was asked.
+- Commit messages and pull request titles follow Conventional Commits: `type(scope): description`. Only `feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`, `build`, `ci`, `chore` and `revert` are allowed.
+- Never bypass a hook to get past a failure: no `--no-verify`, no `HUSKY=0`, no edits to `.husky/` or to the tool configuration for that purpose. Fix the cause.
+- The pre-commit hook reformats staged files, so the commit may differ from what was staged.
+
+## Continuous integration
+
+- Never change a workflow to hide an error: no `continue-on-error` on a required check, no `|| true`, no removed or skipped step.
+- Never reduce the security of the CI: keep `contents: read`, actions pinned to a full commit SHA, no `pull_request_target`, and no secrets without authorization.
+- The job name `Quality` is the status check that protects `main`. Renaming it breaks the branch protection.
+- Passing locally is not passing in the CI. Say which of the two was actually verified.
+
+## Dependencies
+
+- Use Yarn only, never npm or pnpm. Commit `yarn.lock` together with the `package.json` that changed.
+- Repository tooling goes in the root: `yarn add --dev --exact -W <package>`. App dependencies go through `expo install`, as described in `apps/mobile/AGENTS.md`.
+
+## Before finishing
+
+Run `yarn run check` and report the real result, including failures. Do not type `yarn check`: it is a Yarn Classic built-in that passes even when lint, types, formatting or tests are broken.

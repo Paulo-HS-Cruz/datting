@@ -1,5 +1,7 @@
 This is an Expo/React Native mobile application. Prioritize mobile-first patterns, performance, and cross-platform compatibility.
 
+Rules for the whole repository (Git, commits, hooks, CI and dependencies) are in `AGENTS.md` at the repository root. Read it too.
+
 ## Expo has changed — do not trust your training data
 
 Expo ships breaking changes every SDK release. APIs you remember are likely renamed, moved, or removed. Before writing any code that touches an Expo, EAS, or React Native API:
@@ -46,9 +48,12 @@ apps/mobile/     this app (workspace `mobile`)
   assets/        images
   docs/          architecture and decision records (`adr/`)
 packages/        shared workspaces (none yet)
+docs/engineering/ environment, Git workflow, CI and definition of done
+.github/         CI workflow, Dependabot and pull request template
+.husky/          Git hooks
 ```
 
-Prettier, EditorConfig and Git attributes are configured once, at the repository root. ESLint, TypeScript and Jest are configured in `apps/mobile`. The backend will live in a separate repository — do not add backend code here.
+Prettier, EditorConfig, Git attributes, lint-staged and Commitlint are configured once, at the repository root. ESLint, TypeScript and Jest are configured in `apps/mobile`. The backend will live in a separate repository — do not add backend code here.
 
 ## Architecture
 
