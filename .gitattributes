@@ -1,0 +1,36 @@
+# Store and check out text files with LF on every OS, regardless of core.autocrlf.
+* text=auto eol=lf
+
+# Windows batch files only run reliably with CRLF.
+*.bat text eol=crlf
+*.cmd text eol=crlf
+
+# Images
+*.gif binary
+*.ico binary
+*.jpeg binary
+*.jpg binary
+*.png binary
+*.webp binary
+
+# Fonts
+*.otf binary
+*.ttf binary
+*.woff binary
+*.woff2 binary
+
+# Media and documents
+*.mov binary
+*.mp3 binary
+*.mp4 binary
+*.pdf binary
+*.zip binary
+
+# Mobile build artifacts and signing files
+*.aab binary
+*.apk binary
+*.ipa binary
+*.jks binary
+*.keystore binary
+*.mobileprovision binary
+*.p12 binary

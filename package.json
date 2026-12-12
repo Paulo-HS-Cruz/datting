@@ -1,0 +1,22 @@
+{
+  "name": "datting",
+  "version": "1.0.0",
+  "private": true,
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev:mobile": "yarn workspace mobile start",
+    "android": "yarn workspace mobile android",
+    "ios": "yarn workspace mobile ios",
+    "lint": "yarn workspace mobile lint",
+    "typecheck": "yarn workspace mobile tsc --noEmit",
+    "format": "prettier . --write",
+    "format:check": "prettier . --check",
+    "check": "yarn lint && yarn typecheck && yarn format:check"
+  },
+  "devDependencies": {
+    "prettier": "3.10.2"
+  }
+}
