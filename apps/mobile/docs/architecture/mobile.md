@@ -14,27 +14,30 @@ apps/mobile/
   src/
     features/
       welcome/         tela de boas-vindas
+      dating-session/  regras da sessão de encontro, só `domain`
+      preferences/     orçamento, dinheiro e coordenadas, só `domain`
       design-system/   catálogo de componentes, só em desenvolvimento
     shared/
       theme/           tokens e temas do Design System
       ui/              componentes do Design System
       components/      link externo
       hooks/           renderização no servidor
+      types/           `Result` e marca de tipos, sem regra de negócio
   tests/               testes das rotas e testes transversais
 ```
 
 O que será criado quando houver necessidade:
 
-| Diretório                                      | Criar quando                                                            |
-| ---------------------------------------------- | ----------------------------------------------------------------------- |
-| `src/features/<nome>/`                         | A primeira tela ou regra da funcionalidade for implementada             |
-| `src/features/<nome>/<camada>/`                | A funcionalidade tiver código daquela camada                            |
-| `src/core/`                                    | Houver configuração, composição ou mecanismo usado pelo aplicativo todo |
-| `src/shared/types`, `src/shared/utils` e afins | O segundo uso real aparecer                                             |
+| Diretório                       | Criar quando                                                            |
+| ------------------------------- | ----------------------------------------------------------------------- |
+| `src/features/<nome>/`          | A primeira tela ou regra da funcionalidade for implementada             |
+| `src/features/<nome>/<camada>/` | A funcionalidade tiver código daquela camada                            |
+| `src/core/`                     | Houver configuração, composição ou mecanismo usado pelo aplicativo todo |
+| `src/shared/utils` e afins      | O segundo uso real aparecer                                             |
 
 Não crie pastas vazias para reservar lugar.
 
-Dois temas têm documento próprio: [design-system.md](./design-system.md) e [navigation.md](./navigation.md).
+Três temas têm documento próprio: [design-system.md](./design-system.md), [navigation.md](./navigation.md) e o domínio, em [domain.md](./domain.md).
 
 ## Módulos
 
@@ -87,6 +90,7 @@ flowchart TD
 | As camadas seguem o diagrama acima                                | ESLint            |
 | Rotas não importam `infrastructure`                               | ESLint            |
 | `domain` e `application` não importam React, React Native ou Expo | ESLint            |
+| `domain` e `application` não importam a interface de `shared`     | ESLint            |
 | Não há dependência circular                                       | ESLint            |
 | Uma funcionalidade usa outra só pelo `index.ts` público dela      | Revisão de código |
 | Implementações concretas são escolhidas só em `src/core`          | Revisão de código |
@@ -195,7 +199,7 @@ Dados remotos não devem ser copiados para um estado global de cliente.
 
 ## Riscos e limitações
 
-- A estrutura ainda não foi exercitada por uma funcionalidade com regras próprias: as duas atuais só têm `presentation`. A primeira vai mostrar o que ajustar.
+- Nenhuma funcionalidade atravessa as camadas ainda: umas só têm `presentation`, outras só `domain`. A primeira que ligar as duas vai mostrar o que ajustar.
 - Camadas podem virar burocracia. Na dúvida, comece com menos e separe quando doer.
 - `shared` tende a virar depósito. Cada item novo precisa de dois usos reais.
 - O ESLint verifica imports, não responsabilidades: uma regra de negócio dentro de uma tela só aparece na revisão.

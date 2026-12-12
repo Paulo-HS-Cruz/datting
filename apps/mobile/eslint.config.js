@@ -59,6 +59,12 @@ module.exports = defineConfig([
               message: 'Application depends only on domain. Declare a port instead.',
             },
             {
+              target: ['domain', 'application'].map(layer),
+              from: './src/shared/{components,hooks,theme,ui}/**/*',
+              message:
+                'Domain and application do not depend on the interface, not even a shared one.',
+            },
+            {
               target: layer('infrastructure'),
               from: layer('presentation'),
               message: 'Infrastructure must not depend on the interface.',

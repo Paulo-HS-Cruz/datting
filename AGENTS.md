@@ -2,7 +2,7 @@
 
 Yarn Classic (1.x) monorepo. The mobile app is the only workspace today: read `apps/mobile/AGENTS.md` before working on it. It has the commands, architecture, design system and testing rules.
 
-This file covers what applies to the whole repository. The details are in `docs/engineering/`.
+This file covers what applies to the whole repository. The details are in `docs/engineering/`, and the product is described in `docs/product/`.
 
 | Document                                      | Read it before                                             |
 | --------------------------------------------- | ---------------------------------------------------------- |
@@ -10,6 +10,7 @@ This file covers what applies to the whole repository. The details are in `docs/
 | `docs/engineering/git-workflow.md`            | committing, or changing hooks, lint-staged or Commitlint   |
 | `docs/engineering/ci.md`                      | changing `.github/`, or investigating a failure in the CI  |
 | `docs/engineering/definition-of-done.md`      | declaring a task done                                      |
+| `docs/product/`                               | implementing, changing or naming anything from the product |
 
 ## Git
 

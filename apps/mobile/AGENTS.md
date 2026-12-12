@@ -43,7 +43,7 @@ Run `yarn run check`, which includes the tests, before declaring any task done. 
 apps/mobile/     this app (workspace `mobile`)
   app/           Expo Router routes
   src/features/  one folder per feature
-  src/shared/    code used by more than one feature: `theme/` and `ui/` (Design System), hooks
+  src/shared/    code used by more than one feature: `theme/` and `ui/` (Design System), hooks, types
   tests/         tests for the routes in `app/` and tests that cross modules
   assets/        images
   docs/          architecture and decision records (`adr/`)
@@ -69,6 +69,19 @@ Read `docs/architecture/mobile.md` before adding a feature, a layer or a top-lev
 - ESLint enforces the layer, route, `shared` and cycle rules. The others depend on review. If a rule blocks legitimate work, propose changing the rule and the ADR instead of disabling it.
 - No abstraction without a concrete problem: no generic repositories, base classes, pass-through use cases or interfaces with a single trivial use.
 - State library, HTTP client, authentication and backend technology are **open decisions**. Do not pick one without authorization.
+
+## Domain
+
+Read `docs/architecture/domain.md` before adding or changing a product rule. The vocabulary is in `docs/product/glossary.md` and the rules in `docs/product/business-rules.md`, both at the repository root.
+
+- **Only confirmed rules become code.** `BR-` is a rule, `HY-` a hypothesis and `DP-` a product decision, approved or pending. If the work depends on a pending `DP-`, stop and ask. Never pick an answer, not even the suggested one.
+- **Cite the `BR-` identifier** in the test that covers the rule, and update its status in `business-rules.md` in the same change. Never reuse an identifier.
+- **One name per concept**, taken from the glossary. Add new terms there first.
+- **Plain data and pure functions:** no classes, clock, random values, network or storage. Receive dates and identifiers as parameters.
+- **Refusals are a `Result`** with a code declared by the function. No text for the user and no HTTP status. Exceptions mean a bug.
+- **Create validated values with their function** (`createMoney`, `createGeoPoint`). Only that function casts to the branded type.
+- **The app is not a security boundary.** The backend enforces every rule again.
+- **Preferences are private and the session is shared:** never put what someone answered inside `DatingSession`. Never read missing information as "no restriction".
 
 ## Design System
 
@@ -98,7 +111,7 @@ Jest 30 with the `jest-expo` preset, plus React Native Testing Library 14 and it
 - **Strategy:** test observable behavior — what the user sees and what happens when they interact — not internal state or implementation details. Query by role, accessible name or text before anything else. Do not use snapshots as the main strategy.
 - **Async API:** `render`, `renderHook`, `renderRouter` and user events return promises. Always `await` them.
 - **Mocks:** mock only the boundary the test cannot cross (native UI, network, device settings), inside the test file that needs it. Do not add global mocks or mock the code under test. Mocks are cleared and spies restored before each test.
-- **Coverage:** counts every source file, tested or not. There is no minimum; do not exclude relevant code to raise the number. Baseline on 2026-12-12: 92.24% statements, 93.02% branches, 85.45% functions, 93.6% lines.
+- **Coverage:** counts every source file, tested or not. There is no minimum; do not exclude relevant code to raise the number. Baseline on 2026-12-12: 95.04% statements, 95.94% branches, 88.88% functions, 95.55% lines.
 - Never commit `.only`, `.skip` or a test disabled to make the suite pass.
 - When upgrading the SDK, set `@react-native/jest-preset` to the installed `react-native` version and `test-renderer` to the version `jest-expo` depends on. `expo install` picks the latest of both, which can be incompatible.
 

@@ -1,14 +1,14 @@
 # Visão geral da arquitetura
 
-O Datting combina interesses e preferências de duas pessoas para recomendar experiências e locais para encontros. Este documento mostra o sistema como um todo e o limite entre o aplicativo e o backend. A organização interna do aplicativo está em [mobile.md](./mobile.md), e os motivos da escolha, no [ADR 0002](../adr/0002-mobile-architecture.md).
+O Datting combina interesses e preferências de duas pessoas para recomendar experiências e locais para encontros. Este documento mostra o sistema como um todo e o limite entre o aplicativo e o backend. A organização interna do aplicativo está em [mobile.md](./mobile.md), e os motivos da escolha, no [ADR 0002](../adr/0002-mobile-architecture.md). O produto e suas regras estão em [docs/product](../../../../docs/product/vision.md), e o modelo, em [domain.md](./domain.md).
 
 ## Estado atual
 
-| Parte      | Situação                                                                                           |
-| ---------- | -------------------------------------------------------------------------------------------------- |
-| Aplicativo | Fundação técnica e Design System prontos em `apps/mobile`. Ainda não há funcionalidade de produto. |
-| Backend    | Não existe. Ficará em outro repositório, em Java ou C# (decisão em aberto).                        |
-| Integração | Não existe. Este documento registra apenas os princípios que vão orientá-la.                       |
+| Parte      | Situação                                                                                                            |
+| ---------- | ------------------------------------------------------------------------------------------------------------------- |
+| Aplicativo | Fundação técnica, Design System e domínio inicial prontos em `apps/mobile`. Ainda não há funcionalidade de produto. |
+| Backend    | Não existe. Ficará em outro repositório, em Java ou C# (decisão em aberto).                                         |
+| Integração | Não existe. Este documento registra apenas os princípios que vão orientá-la.                                        |
 
 ## Objetivos
 
@@ -54,7 +54,7 @@ As linhas tracejadas ainda não existem.
 
 ## Decisões em aberto
 
-Não devem ser tratadas como definidas:
+São as técnicas. As de produto estão em [business-rules.md](../../../../docs/product/business-rules.md#decisões-pendentes). Nenhuma deve ser tratada como definida:
 
 - Linguagem e framework do backend.
 - Onde a combinação de preferências e as recomendações são calculadas.
