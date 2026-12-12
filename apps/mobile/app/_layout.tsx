@@ -1,56 +1,41 @@
-import { useFonts } from 'expo-font';
-import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from 'expo-router';
-import * as SplashScreen from 'expo-splash-screen';
-import { useEffect } from 'react';
-import 'react-native-reanimated';
+import { Stack, ThemeProvider as NavigationThemeProvider } from 'expo-router';
+import { StatusBar } from 'expo-status-bar';
 
-import { useColorScheme } from '@/shared/hooks/useColorScheme';
+import { toNavigationTheme } from '@/shared/theme/navigationTheme';
+import { ThemeProvider } from '@/shared/theme/ThemeProvider';
+import { useTheme } from '@/shared/theme/useTheme';
 
 export {
   // Catch any errors thrown by the Layout component.
   ErrorBoundary,
 } from 'expo-router';
 
-export const unstable_settings = {
-  // Ensure that reloading on `/modal` keeps a back button present.
-  anchor: '(tabs)',
-};
-
-// Prevent the splash screen from auto-hiding before asset loading is complete.
-SplashScreen.preventAutoHideAsync();
-
 export default function RootLayout() {
-  const [loaded, error] = useFonts({
-    SpaceMono: require('../assets/fonts/SpaceMono-Regular.ttf'),
-  });
-
-  // Expo Router uses Error Boundaries to catch errors in the navigation tree.
-  useEffect(() => {
-    if (error) throw error;
-  }, [error]);
-
-  useEffect(() => {
-    if (loaded) {
-      SplashScreen.hideAsync();
-    }
-  }, [loaded]);
-
-  if (!loaded) {
-    return null;
-  }
-
-  return <RootLayoutNav />;
+  return (
+    <ThemeProvider>
+      <RootNavigator />
+    </ThemeProvider>
+  );
 }
 
-function RootLayoutNav() {
-  const colorScheme = useColorScheme();
+function RootNavigator() {
+  const theme = useTheme();
 
   return (
-    <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
-      <Stack>
-        <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-        <Stack.Screen name="modal" options={{ presentation: 'modal' }} />
+    <NavigationThemeProvider value={toNavigationTheme(theme)}>
+      <Stack screenOptions={{ headerShown: false }}>
+        <Stack.Screen name="index" />
+        {/* The title names the back button that other screens show on iOS. */}
+        <Stack.Screen name="(public)" options={{ title: 'Datting' }} />
+        {/* `__DEV__` is false in production builds, where this route stops existing. */}
+        <Stack.Protected guard={__DEV__} redirectTo="(public)">
+          <Stack.Screen
+            name="design-system"
+            options={{ headerShown: true, title: 'Catálogo do Design System' }}
+          />
+        </Stack.Protected>
       </Stack>
-    </ThemeProvider>
+      <StatusBar style="auto" />
+    </NavigationThemeProvider>
   );
 }

@@ -1,6 +1,9 @@
 import { ScrollViewStyleReset, useServerDocumentContext } from 'expo-router/html';
 import type { ReactNode } from 'react';
 
+import { darkTheme } from '@/shared/theme/themes/dark';
+import { lightTheme } from '@/shared/theme/themes/light';
+
 // This file is web-only and used to configure the root HTML for every
 // web page during static rendering.
 // The contents of this function only run in Node.js environments and
@@ -9,9 +12,10 @@ export default function Root({ children }: { children: ReactNode }) {
   const { headNodes, bodyNodes, htmlAttributes, bodyAttributes } = useServerDocumentContext();
 
   return (
-    <html lang="en" {...htmlAttributes}>
+    <html lang="pt-BR" {...htmlAttributes}>
       <head>
         <meta charSet="utf-8" />
+        <title>Datting</title>
         <meta httpEquiv="X-UA-Compatible" content="IE=edge" />
         <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
 
@@ -35,11 +39,14 @@ export default function Root({ children }: { children: ReactNode }) {
 }
 
 const responsiveBackground = `
+:root {
+  color-scheme: light dark;
+}
 body {
-  background-color: #fff;
+  background-color: ${lightTheme.colors.background};
 }
 @media (prefers-color-scheme: dark) {
   body {
-    background-color: #000;
+    background-color: ${darkTheme.colors.background};
   }
 }`;

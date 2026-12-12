@@ -9,13 +9,17 @@ O que existe hoje:
 ```text
 apps/mobile/
   app/                 rotas do Expo Router
-  assets/              fontes e imagens
+  assets/              imagens
   docs/                arquitetura e decisões (ADR)
   src/
+    features/
+      welcome/         tela de boas-vindas
+      design-system/   catálogo de componentes, só em desenvolvimento
     shared/
-      components/      componentes usados por mais de uma tela
-      constants/       paleta de cores
-      hooks/           tema do aparelho e renderização no servidor
+      theme/           tokens e temas do Design System
+      ui/              componentes do Design System
+      components/      link externo
+      hooks/           renderização no servidor
   tests/               testes das rotas e testes transversais
 ```
 
@@ -30,9 +34,11 @@ O que será criado quando houver necessidade:
 
 Não crie pastas vazias para reservar lugar.
 
+Dois temas têm documento próprio: [design-system.md](./design-system.md) e [navigation.md](./navigation.md).
+
 ## Módulos
 
-- **`app/`** define URLs, navegação e layout. Uma rota recebe parâmetros, escolhe a tela e entrega as dependências. Regra de negócio, persistência e HTTP não ficam aqui. As rotas atuais ainda contêm as telas de exemplo do template, porque não há funcionalidade para onde movê-las.
+- **`app/`** define URLs, navegação e layout. Uma rota recebe parâmetros, escolhe a tela e entrega as dependências. Regra de negócio, persistência e HTTP não ficam aqui.
 - **`src/features/`** contém o produto. Cada funcionalidade é dona do seu código.
 - **`src/shared/`** guarda o que funcionalidades diferentes realmente usam. Se só uma usa, o código mora nela.
 - **`src/core/`** guardará dois tipos de código: mecanismos transversais, como configuração, e a **composição**, o único lugar que escolhe implementações concretas.
@@ -94,7 +100,7 @@ Se uma regra impedir uma evolução legítima, mude a regra e registre o motivo 
 Há um único alias: `@/*` aponta para `src/*`. Expo, Metro, Jest e ESLint leem essa definição do `tsconfig.json`, então ela só existe em um lugar.
 
 - Dentro do mesmo diretório ou da mesma funcionalidade, use caminho relativo.
-- Entre módulos, use o alias: `@/shared/components/Themed`.
+- Entre módulos, use o alias: `@/shared/ui/Button`.
 
 ## Composição de dependências
 
@@ -189,8 +195,7 @@ Dados remotos não devem ser copiados para um estado global de cliente.
 
 ## Riscos e limitações
 
-- A estrutura ainda não foi exercitada por uma funcionalidade real. A primeira vai mostrar o que ajustar.
+- A estrutura ainda não foi exercitada por uma funcionalidade com regras próprias: as duas atuais só têm `presentation`. A primeira vai mostrar o que ajustar.
 - Camadas podem virar burocracia. Na dúvida, comece com menos e separe quando doer.
 - `shared` tende a virar depósito. Cada item novo precisa de dois usos reais.
 - O ESLint verifica imports, não responsabilidades: uma regra de negócio dentro de uma tela só aparece na revisão.
-- `Themed.tsx` ainda reúne um hook e componentes. A separação fica para a etapa de Design System.

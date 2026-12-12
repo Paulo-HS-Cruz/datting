@@ -4,11 +4,11 @@ O Datting combina interesses e preferências de duas pessoas para recomendar exp
 
 ## Estado atual
 
-| Parte      | Situação                                                                          |
-| ---------- | --------------------------------------------------------------------------------- |
-| Aplicativo | Fundação técnica pronta em `apps/mobile`. Ainda não há funcionalidade de produto. |
-| Backend    | Não existe. Ficará em outro repositório, em Java ou C# (decisão em aberto).       |
-| Integração | Não existe. Este documento registra apenas os princípios que vão orientá-la.      |
+| Parte      | Situação                                                                                           |
+| ---------- | -------------------------------------------------------------------------------------------------- |
+| Aplicativo | Fundação técnica e Design System prontos em `apps/mobile`. Ainda não há funcionalidade de produto. |
+| Backend    | Não existe. Ficará em outro repositório, em Java ou C# (decisão em aberto).                        |
+| Integração | Não existe. Este documento registra apenas os princípios que vão orientá-la.                       |
 
 ## Objetivos
 

@@ -40,9 +40,10 @@ Run `yarn run check`, which includes the tests, before declaring any task done. 
 ```text
 apps/mobile/     this app (workspace `mobile`)
   app/           Expo Router routes
-  src/shared/    code used by more than one feature: components, constants, hooks
+  src/features/  one folder per feature
+  src/shared/    code used by more than one feature: `theme/` and `ui/` (Design System), hooks
   tests/         tests for the routes in `app/` and tests that cross modules
-  assets/        fonts and images
+  assets/        images
   docs/          architecture and decision records (`adr/`)
 packages/        shared workspaces (none yet)
 ```
@@ -53,7 +54,7 @@ Prettier, EditorConfig and Git attributes are configured once, at the repository
 
 Read `docs/architecture/mobile.md` before adding a feature, a layer or a top-level folder. The reasons are in `docs/adr/0002-mobile-architecture.md`.
 
-- **Modules:** routes in `app/`, product code in `src/features/<name>/`, code that different features really share in `src/shared/`, composition and cross-cutting mechanisms in `src/core/`. Create a folder only when it has content. `features/` and `core/` do not exist yet.
+- **Modules:** routes in `app/`, product code in `src/features/<name>/`, code that different features really share in `src/shared/`, composition and cross-cutting mechanisms in `src/core/`. Create a folder only when it has content. `core/` does not exist yet.
 - **Routes stay thin:** read params, pick the screen, hand over dependencies. No business rules, persistence or HTTP.
 - **Layers are optional:** a feature creates only the ones it needs among `domain`, `application`, `infrastructure` and `presentation`. A screen without its own rules needs only `presentation`.
 - **Dependencies point to the domain:** `presentation` and `infrastructure` may import `application` and `domain`, `application` may import `domain`, `domain` imports none of them. `presentation` and `infrastructure` never import each other.
@@ -63,6 +64,20 @@ Read `docs/architecture/mobile.md` before adding a feature, a layer or a top-lev
 - ESLint enforces the layer, route, `shared` and cycle rules. The others depend on review. If a rule blocks legitimate work, propose changing the rule and the ADR instead of disabling it.
 - No abstraction without a concrete problem: no generic repositories, base classes, pass-through use cases or interfaces with a single trivial use.
 - State library, HTTP client, authentication and backend technology are **open decisions**. Do not pick one without authorization.
+
+## Design System
+
+Read `docs/architecture/design-system.md` before building or changing any interface. The reasons are in `docs/adr/0003-design-system.md`.
+
+- **Reuse first:** build screens with `Screen`, `AppText`, `Button`, `TextField` and the other components in `src/shared/ui/`. Do not use `Text`, `TextInput` or `ActivityIndicator` from React Native directly in a screen.
+- **Colors** come from `useTheme().colors`, by role. Never write a color value in a component, and never import `palette` outside `src/shared/theme/`.
+- **Spacing, font sizes, radii and sizes** come from `src/shared/theme/tokens/`. If no token fits, use the nearest step. Comment any value that must stay local.
+- **`style` is for layout.** To change how a component looks, add a variant to it.
+- **New shared components** need two real uses. Add their states to the catalog (`src/features/design-system/`) and test their behavior.
+- **New colors** need a value in both themes and an entry in `themes.test.ts`, which checks contrast.
+- **Accessibility:** use `aria-*` props, because the web ignores `accessibilityState`. Never show a state by color alone, never disable font scaling, and never fix the height of something that contains text.
+- No UI, styling or animation library without authorization.
+- Interface text is in Brazilian Portuguese.
 
 ## Formatting & line endings
 
@@ -78,15 +93,20 @@ Jest 30 with the `jest-expo` preset, plus React Native Testing Library 14 and it
 - **Strategy:** test observable behavior — what the user sees and what happens when they interact — not internal state or implementation details. Query by role, accessible name or text before anything else. Do not use snapshots as the main strategy.
 - **Async API:** `render`, `renderHook`, `renderRouter` and user events return promises. Always `await` them.
 - **Mocks:** mock only the boundary the test cannot cross (native UI, network, device settings), inside the test file that needs it. Do not add global mocks or mock the code under test. Mocks are cleared and spies restored before each test.
-- **Coverage:** counts every source file, tested or not. There is no minimum; do not exclude relevant code to raise the number. Baseline on 2026-12-12: 79.03% statements, 59.09% branches, 72.41% functions, 81.66% lines.
+- **Coverage:** counts every source file, tested or not. There is no minimum; do not exclude relevant code to raise the number. Baseline on 2026-12-12: 92.24% statements, 93.02% branches, 85.45% functions, 93.6% lines.
 - Never commit `.only`, `.skip` or a test disabled to make the suite pass.
 - When upgrading the SDK, set `@react-native/jest-preset` to the installed `react-native` version and `test-renderer` to the version `jest-expo` depends on. `expo install` picks the latest of both, which can be incompatible.
 
 ## Navigation & Routing
 
+Read `docs/architecture/navigation.md` before adding a route or an area. It also lists known traps, such as two routes that share the URL `/`.
+
 - Use **Expo Router** for all navigation. Routes live in `app/` — every file there is a screen, `_layout.tsx` files define navigators. Keep non-route code in `src/`, outside `app/`.
-- `@/*` is the only import alias and resolves to `src/*` (`@/shared/components/Themed` → `src/shared/components/Themed`). Use relative paths inside the same folder or feature. It is defined once, in `tsconfig.json`; Metro, Jest and ESLint read it from there.
+- `@/*` is the only import alias and resolves to `src/*` (`@/shared/ui/Button` → `src/shared/ui/Button`). Use relative paths inside the same folder or feature. It is defined once, in `tsconfig.json`; Metro, Jest and ESLint read it from there.
 - Import `Link`, `router`, and `useLocalSearchParams` from `expo-router`.
+- `href` is type-checked against the real routes. After adding, moving or deleting a route without the dev server running, refresh the types with `yarn workspace mobile expo customize tsconfig.json`. Never cast an `href`.
+- `/design-system` is development only. Keep it inside `Stack.Protected` and never put secrets in it.
+- Do not create simulated sessions, placeholder guards or empty screens for future areas.
 - Docs: https://docs.expo.dev/router/introduction.md
 
 ## Building with EAS
