@@ -1,4 +1,10 @@
 // https://docs.expo.dev/develop/unit-testing/
+const fs = require('node:fs');
+
+// A Windows terminal can open the project as `c:\` while Jest resolves modules as `C:\`. The navigation
+// tests would then load two copies of React and fail. This makes both use the real path.
+process.chdir(fs.realpathSync.native(process.cwd()));
+
 const generatedDirs = ['.expo', 'android', 'coverage', 'dist', 'ios', 'web-build'];
 
 /** @type {import('jest').Config} */
