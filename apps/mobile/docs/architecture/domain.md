@@ -47,9 +47,9 @@ O domínio no aplicativo existe para responder rápido, orientar a interface e r
 | Registrar o resultado de matching e as recomendações   | Não faz    | Garante |
 | Guardar o estado oficial                               | Não faz    | Garante |
 
-Onde a compatibilidade e as recomendações são calculadas está em aberto, como registra o [overview.md](./overview.md#decisões-em-aberto).
+A compatibilidade e as recomendações são calculadas no backend, porque dependem de respostas que o aplicativo da outra pessoa não pode receber (BR-PRIVACY-001, BR-BUDGET-005).
 
-As regras são compartilhadas por documento e por contrato, não por código. O backend será escrito em outra linguagem, então não há pacote TypeScript comum.
+As regras são compartilhadas por documento e pelo [contrato da API](../../../../docs/contracts/api-conventions.md), não por código. O backend será escrito em Java, então não há pacote TypeScript comum.
 
 ### Garantias que o backend precisa implementar
 
@@ -57,7 +57,7 @@ As regras são compartilhadas por documento e por contrato, não por código. O 
 2. **Transição a partir do estado atual.** Uma alteração feita sobre uma versão antiga da sessão é recusada.
 3. **Confirmação e cópia juntas.** Marcar a confirmação e gravar a cópia imutável das preferências são uma operação só.
 4. **Resultado ligado às entradas.** Um resultado de matching guarda quais cópias e qual versão da política usou.
-5. **Repetição sem efeito.** Reenviar o mesmo pedido, por falha de rede, não cria outra sessão nem outro convite.
+5. **Repetição sem duplicata.** Reenviar o mesmo pedido, por falha de rede, não cria outra sessão nem deixa dois convites valendo. No convite, o segundo invalida o primeiro (BR-INVITE-002).
 
 ## Segurança e privacidade
 

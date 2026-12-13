@@ -1,0 +1,2411 @@
+# Canonical contract between the app and the backend. Read docs/contracts/api-conventions.md first.
+# Change this file before changing any implementation, then run `yarn contracts:check`.
+openapi: 3.1.1
+
+info:
+  title: Datting API
+  version: 0.1.0
+  summary: Planejamento de encontros por duas pessoas.
+  description: |
+    Contrato entre o aplicativo Datting e o futuro backend. **Nenhuma operação está implementada.**
+
+    Cada operação traz `x-contract-status`:
+
+    - `approved`: o formato só depende de regras confirmadas.
+    - `preliminary`: o fluxo está confirmado, mas uma decisão pendente pode mudar o formato.
+
+    O que ainda não tem regra aprovada fica fora deste arquivo, em `docs/contracts/proposals.md`.
+
+    As regras citadas como `BR-` estão em `docs/product/business-rules.md`. As convenções, os erros, a segurança e a
+    rastreabilidade estão em `docs/contracts/`.
+
+servers:
+  - url: /api/v1
+    description: Caminho base em qualquer ambiente. Ainda não existe nenhum ambiente publicado.
+
+security:
+  - bearerAuth: []
+
+tags:
+  - name: Authentication
+    description: Conta e tokens de acesso.
+  - name: Users
+    description: A própria pessoa e as preferências que valem para qualquer sessão.
+  - name: Catalogs
+    description: Listas fechadas usadas nas preferências.
+  - name: Dating sessions
+    description: O planejamento de um encontro por duas pessoas.
+  - name: Session preferences
+    description: As preferências de cada participante para uma sessão.
+  - name: Search origin
+    description: O lugar de onde a busca de experiências parte, escolhido pelos dois.
+  - name: Invitations
+    description: Entrada do segundo participante.
+  - name: Matching
+    description: O que as duas pessoas têm em comum.
+  - name: Recommendations
+    description: Experiências sugeridas para uma sessão.
+
+paths:
+  /auth/register:
+    post:
+      operationId: registerUser
+      x-contract-status: preliminary
+      tags: [Authentication]
+      summary: Criar uma conta
+      description: |
+        Cria a conta. Não inicia o acesso: para isso, use `loginUser`.
+
+        A resposta `409` revela que o e-mail já tem conta. O risco e a alternativa estão em `docs/contracts/security.md`.
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RegisterRequest'
+            example:
+              email: ana@example.com
+              password: frase-longa-de-exemplo
+      responses:
+        '201':
+          description: Conta criada.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+              example:
+                id: usr_7Yb2kQ
+                email: ana@example.com
+        '400':
+          $ref: '#/components/responses/MalformedRequest'
+        '409':
+          description: O e-mail já tem conta.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+              examples:
+                EMAIL_ALREADY_REGISTERED:
+                  value:
+                    type: /problems/email-already-registered
+                    title: Email already registered
+                    status: 409
+                    code: EMAIL_ALREADY_REGISTERED
+                    traceId: 4bf92f3577b34da6
+        '422':
+          $ref: '#/components/responses/ValidationFailed'
+        '429':
+          $ref: '#/components/responses/RateLimitExceeded'
+        default:
+          $ref: '#/components/responses/UnexpectedError'
+
+  /auth/login:
+    post:
+      operationId: loginUser
+      x-contract-status: preliminary
+      tags: [Authentication]
+      summary: Entrar com e-mail e senha
+      description: E-mail desconhecido e senha errada recebem a mesma resposta, no mesmo tempo.
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+            example:
+              email: ana@example.com
+              password: frase-longa-de-exemplo
+      responses:
+        '200':
+          $ref: '#/components/responses/AuthTokens'
+        '400':
+          $ref: '#/components/responses/MalformedRequest'
+        '401':
+          description: E-mail ou senha incorretos.
+          headers:
+            WWW-Authenticate:
+              $ref: '#/components/headers/WWWAuthenticate'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+              examples:
+                INVALID_CREDENTIALS:
+                  value:
+                    type: /problems/invalid-credentials
+                    title: Invalid credentials
+                    status: 401
+                    code: INVALID_CREDENTIALS
+                    traceId: 4bf92f3577b34da6
+        '422':
+          $ref: '#/components/responses/ValidationFailed'
+        '429':
+          $ref: '#/components/responses/RateLimitExceeded'
+        default:
+          $ref: '#/components/responses/UnexpectedError'
+
+  /auth/refresh:
+    post:
+      operationId: refreshTokens
+      x-contract-status: preliminary
+      tags: [Authentication]
+      summary: Renovar o acesso
+      description: |
+        Troca o refresh token por um novo par. Guarde sempre o `refreshToken` recebido no lugar do anterior, mesmo que
+        seja igual: assim o cliente funciona com ou sem rotação.
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RefreshTokenRequest'
+            example:
+              refreshToken: exemplo-de-refresh-token-ficticio
+      responses:
+        '200':
+          $ref: '#/components/responses/AuthTokens'
+        '400':
+          $ref: '#/components/responses/MalformedRequest'
+        '401':
+          description: O refresh token não vale mais. A pessoa precisa entrar de novo.
+          headers:
+            WWW-Authenticate:
+              $ref: '#/components/headers/WWWAuthenticate'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+              examples:
+                INVALID_REFRESH_TOKEN:
+                  value:
+                    type: /problems/invalid-refresh-token
+                    title: Invalid refresh token
+                    status: 401
+                    code: INVALID_REFRESH_TOKEN
+                    traceId: 4bf92f3577b34da6
+        '422':
+          $ref: '#/components/responses/ValidationFailed'
+        '429':
+          $ref: '#/components/responses/RateLimitExceeded'
+        default:
+          $ref: '#/components/responses/UnexpectedError'
+
+  /auth/logout:
+    post:
+      operationId: logoutUser
+      x-contract-status: preliminary
+      tags: [Authentication]
+      summary: Encerrar o acesso
+      description: |
+        Invalida o refresh token. A credencial é o próprio token, e por isso a operação funciona mesmo com o token de
+        acesso vencido. Um token desconhecido também recebe `204`.
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RefreshTokenRequest'
+            example:
+              refreshToken: exemplo-de-refresh-token-ficticio
+      responses:
+        '204':
+          description: Acesso encerrado.
+        '400':
+          $ref: '#/components/responses/MalformedRequest'
+        '422':
+          $ref: '#/components/responses/ValidationFailed'
+        '429':
+          $ref: '#/components/responses/RateLimitExceeded'
+        default:
+          $ref: '#/components/responses/UnexpectedError'
+
+  /auth/password/forgot:
+    post:
+      operationId: requestPasswordReset
+      x-contract-status: preliminary
+      tags: [Authentication]
+      summary: Pedir a redefinição da senha
+      description: |
+        A resposta é sempre a mesma, exista ou não uma conta com o e-mail. A mensagem é enviada depois da resposta, para
+        que o tempo também não revele a diferença.
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ForgotPasswordRequest'
+            example:
+              email: ana@example.com
+      responses:
+        '202':
+          description: Pedido recebido. Não confirma que a conta existe.
+        '400':
+          $ref: '#/components/responses/MalformedRequest'
+        '422':
+          $ref: '#/components/responses/ValidationFailed'
+        '429':
+          $ref: '#/components/responses/RateLimitExceeded'
+        default:
+          $ref: '#/components/responses/UnexpectedError'
+
+  /auth/password/reset:
+    post:
+      operationId: resetPassword
+      x-contract-status: preliminary
+      tags: [Authentication]
+      summary: Definir uma nova senha
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ResetPasswordRequest'
+            example:
+              token: exemplo-de-token-de-redefinicao-ficticio
+              newPassword: outra-frase-longa-de-exemplo
+      responses:
+        '204':
+          description: Senha alterada. O token deixa de valer.
+        '400':
+          $ref: '#/components/responses/MalformedRequest'
+        '409':
+          description: O token é desconhecido, já foi usado ou venceu. A resposta não diz qual dos três.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+              examples:
+                RESET_TOKEN_INVALID:
+                  value:
+                    type: /problems/reset-token-invalid
+                    title: Reset token invalid
+                    status: 409
+                    code: RESET_TOKEN_INVALID
+                    traceId: 4bf92f3577b34da6
+        '422':
+          $ref: '#/components/responses/ValidationFailed'
+        '429':
+          $ref: '#/components/responses/RateLimitExceeded'
+        default:
+          $ref: '#/components/responses/UnexpectedError'
+
+  /users/me:
+    get:
+      operationId: getCurrentUser
+      x-contract-status: preliminary
+      tags: [Users]
+      summary: Consultar a própria conta
+      description: Serve também para o aplicativo saber qual participante da sessão é a própria pessoa.
+      responses:
+        '200':
+          description: A conta de quem fez o pedido.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+              example:
+                id: usr_7Yb2kQ
+                email: ana@example.com
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        default:
+          $ref: '#/components/responses/UnexpectedError'
+
+  /users/me/preferences:
+    get:
+      operationId: getMyPreferences
+      x-contract-status: preliminary
+      tags: [Users]
+      summary: Consultar as próprias preferências
+      description: |
+        As preferências que valem em geral. Cada sessão nova parte delas, e mudá-las não altera sessões que já existem
+        (BR-PREF-003). Quem nunca respondeu recebe `200` com todas as respostas `null`.
+      responses:
+        '200':
+          $ref: '#/components/responses/UserPreferences'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        default:
+          $ref: '#/components/responses/UnexpectedError'
+    put:
+      operationId: replaceMyPreferences
+      x-contract-status: preliminary
+      tags: [Users]
+      summary: Substituir as próprias preferências
+      description: Substitui todas as respostas. Envie `null` no que ainda não foi respondido.
+      parameters:
+        - $ref: '#/components/parameters/IfMatch'
+      requestBody:
+        $ref: '#/components/requestBodies/PreferenceAnswers'
+      responses:
+        '200':
+          $ref: '#/components/responses/UserPreferences'
+        '400':
+          $ref: '#/components/responses/MalformedRequest'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '412':
+          $ref: '#/components/responses/PreconditionFailed'
+        '422':
+          $ref: '#/components/responses/ValidationFailed'
+        '428':
+          $ref: '#/components/responses/PreconditionRequired'
+        default:
+          $ref: '#/components/responses/UnexpectedError'
+
+  /interests:
+    get:
+      operationId: listInterests
+      x-contract-status: approved
+      tags: [Catalogs]
+      summary: Listar os interesses
+      description: O catálogo inteiro, sem paginação, na ordem de exibição (BR-PREF-004).
+      responses:
+        '200':
+          description: Os interesses que podem ser escolhidos.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InterestList'
+              example:
+                items:
+                  - { code: GASTRONOMY, label: Gastronomia }
+                  - { code: CULTURE, label: Cultura }
+                  - { code: NATURE, label: Natureza }
+                  - { code: ENTERTAINMENT, label: Entretenimento }
+                  - { code: SPORTS, label: Esportes }
+                  - { code: MUSIC, label: Música }
+                  - { code: OUTDOORS, label: Ar livre }
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        default:
+          $ref: '#/components/responses/UnexpectedError'
+
+  /restrictions:
+    get:
+      operationId: listRestrictions
+      x-contract-status: preliminary
+      tags: [Catalogs]
+      summary: Listar as restrições alimentares e de acessibilidade
+      description: |
+        As listas fechadas de BR-PREF-007. Os itens ainda não foram definidos (DP-027): os do exemplo são ilustrativos.
+      responses:
+        '200':
+          description: As restrições que podem ser informadas.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RestrictionLists'
+              example:
+                dietary:
+                  - { code: EXAMPLE_DIETARY, label: Exemplo de restrição alimentar }
+                accessibility:
+                  - { code: EXAMPLE_ACCESSIBILITY, label: Exemplo de necessidade de acessibilidade }
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        default:
+          $ref: '#/components/responses/UnexpectedError'
+
+  /dating-sessions:
+    post:
+      operationId: createDatingSession
+      x-contract-status: approved
+      tags: [Dating sessions]
+      summary: Criar uma sessão
+      description: |
+        Quem faz o pedido é o criador (BR-SESSION-001). Por isso, não há corpo: o servidor usa a identidade do token.
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+      responses:
+        '201':
+          description: Sessão criada, em `DRAFT`.
+          headers:
+            Location:
+              description: Endereço da sessão criada.
+              required: true
+              schema:
+                type: string
+                format: uri-reference
+                examples: [/api/v1/dating-sessions/ses_9fKq3W]
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DatingSession'
+              examples:
+                draft:
+                  $ref: '#/components/examples/DraftSession'
+        '400':
+          $ref: '#/components/responses/MalformedRequest'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '409':
+          description: Um pedido com a mesma chave ainda está em andamento. Tente de novo em instantes.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+              examples:
+                IDEMPOTENCY_KEY_IN_USE:
+                  value:
+                    type: /problems/idempotency-key-in-use
+                    title: Idempotency key in use
+                    status: 409
+                    code: IDEMPOTENCY_KEY_IN_USE
+                    traceId: 4bf92f3577b34da6
+        '429':
+          $ref: '#/components/responses/RateLimitExceeded'
+        default:
+          $ref: '#/components/responses/UnexpectedError'
+    get:
+      operationId: listDatingSessions
+      x-contract-status: approved
+      tags: [Dating sessions]
+      summary: Listar as próprias sessões
+      description: |
+        Só as sessões de que a pessoa participa, em qualquer estado, da mais nova para a mais antiga. O `id` desempata
+        sessões criadas no mesmo instante.
+      parameters:
+        - $ref: '#/components/parameters/Cursor'
+        - $ref: '#/components/parameters/Limit'
+      responses:
+        '200':
+          description: Uma página de sessões.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DatingSessionPage'
+              example:
+                items:
+                  - id: ses_9fKq3W
+                    status: AWAITING_PARTICIPANT
+                    createdAt: '2026-12-12T18:00:00Z'
+                    expiresAt: '2027-01-11T18:00:00Z'
+                    creator: { userId: usr_7Yb2kQ, hasConfirmedPreferences: true }
+                    guest: null
+                    invitation: { expiresAt: '2026-12-19T18:05:00Z' }
+                    searchOrigin: null
+                    searchOriginProposal: null
+                nextCursor: null
+        '400':
+          description: O cursor não é válido ou o pedido está malformado.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+              examples:
+                INVALID_CURSOR:
+                  value:
+                    type: /problems/invalid-cursor
+                    title: Invalid cursor
+                    status: 400
+                    code: INVALID_CURSOR
+                    detail: Start again from the first page.
+                    traceId: 4bf92f3577b34da6
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '422':
+          $ref: '#/components/responses/ValidationFailed'
+        default:
+          $ref: '#/components/responses/UnexpectedError'
+
+  /dating-sessions/{sessionId}:
+    parameters:
+      - $ref: '#/components/parameters/SessionId'
+    get:
+      operationId: getDatingSession
+      x-contract-status: approved
+      tags: [Dating sessions]
+      summary: Consultar uma sessão
+      description: |
+        Os dois participantes recebem a mesma representação. Ela diz se cada um confirmou as preferências, nunca o que
+        respondeu (BR-PRIVACY-001).
+      responses:
+        '200':
+          description: A sessão.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DatingSession'
+              examples:
+                draft:
+                  $ref: '#/components/examples/DraftSession'
+                collectingPreferences:
+                  $ref: '#/components/examples/CollectingPreferencesSession'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '404':
+          $ref: '#/components/responses/SessionNotFound'
+        default:
+          $ref: '#/components/responses/UnexpectedError'
+
+  /dating-sessions/{sessionId}/cancel:
+    parameters:
+      - $ref: '#/components/parameters/SessionId'
+    post:
+      operationId: cancelDatingSession
+      x-contract-status: approved
+      tags: [Dating sessions]
+      summary: Cancelar a sessão ou sair dela
+      description: |
+        Os dois casos encerram a sessão para os dois (BR-SESSION-009), sem volta (BR-SESSION-010). Vale em qualquer
+        estado não encerrado.
+      responses:
+        '200':
+          description: Sessão cancelada.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DatingSession'
+              example:
+                id: ses_9fKq3W
+                status: CANCELLED
+                createdAt: '2026-12-12T18:00:00Z'
+                expiresAt: '2027-01-11T18:00:00Z'
+                creator: { userId: usr_7Yb2kQ, hasConfirmedPreferences: true }
+                guest: null
+                invitation: null
+                searchOrigin: null
+                searchOriginProposal: null
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '404':
+          $ref: '#/components/responses/SessionNotFound'
+        '409':
+          $ref: '#/components/responses/SessionStateConflict'
+        default:
+          $ref: '#/components/responses/UnexpectedError'
+
+  /dating-sessions/{sessionId}/preferences/me:
+    parameters:
+      - $ref: '#/components/parameters/SessionId'
+    get:
+      operationId: getMySessionPreferences
+      x-contract-status: preliminary
+      tags: [Session preferences]
+      summary: Consultar as próprias preferências na sessão
+      description: |
+        Começa como uma cópia das preferências da pessoa. Não existe operação para ver as respostas do outro
+        participante (BR-PRIVACY-001).
+
+        Depois de confirmadas, são exatamente as respostas que o matching usa (BR-PREF-003).
+      responses:
+        '200':
+          $ref: '#/components/responses/SessionPreferences'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '404':
+          $ref: '#/components/responses/SessionNotFound'
+        default:
+          $ref: '#/components/responses/UnexpectedError'
+    put:
+      operationId: replaceMySessionPreferences
+      x-contract-status: preliminary
+      tags: [Session preferences]
+      summary: Substituir as próprias preferências na sessão
+      description: |
+        Vale só para esta sessão e não muda as preferências gerais da pessoa. Quem já confirmou precisa antes de
+        `reopenMyPreferences`.
+      parameters:
+        - $ref: '#/components/parameters/IfMatch'
+      requestBody:
+        $ref: '#/components/requestBodies/PreferenceAnswers'
+      responses:
+        '200':
+          $ref: '#/components/responses/SessionPreferences'
+        '400':
+          $ref: '#/components/responses/MalformedRequest'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '404':
+          $ref: '#/components/responses/SessionNotFound'
+        '409':
+          description: A pessoa já confirmou, ou a sessão está encerrada.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+              examples:
+                PREFERENCES_ALREADY_CONFIRMED:
+                  $ref: '#/components/examples/PreferencesAlreadyConfirmed'
+                SESSION_STATE_CONFLICT:
+                  $ref: '#/components/examples/SessionStateConflict'
+        '412':
+          $ref: '#/components/responses/PreconditionFailed'
+        '422':
+          $ref: '#/components/responses/ValidationFailed'
+        '428':
+          $ref: '#/components/responses/PreconditionRequired'
+        default:
+          $ref: '#/components/responses/UnexpectedError'
+
+  /dating-sessions/{sessionId}/preferences/me/confirm:
+    parameters:
+      - $ref: '#/components/parameters/SessionId'
+    post:
+      operationId: confirmMyPreferences
+      x-contract-status: approved
+      tags: [Session preferences]
+      summary: Confirmar as próprias preferências
+      description: |
+        O criador pode confirmar antes de o convidado entrar (BR-SESSION-011). Quando os dois confirmam, a sessão passa
+        para `READY_FOR_MATCHING` (BR-SESSION-006).
+
+        `If-Match` garante que a pessoa confirma as respostas que viu, e não outras enviadas de outro aparelho.
+      parameters:
+        - $ref: '#/components/parameters/IfMatch'
+      responses:
+        '200':
+          description: Preferências confirmadas. Devolve a sessão com o novo estado.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DatingSession'
+              examples:
+                collectingPreferences:
+                  $ref: '#/components/examples/CollectingPreferencesSession'
+        '400':
+          $ref: '#/components/responses/MalformedRequest'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '404':
+          $ref: '#/components/responses/SessionNotFound'
+        '409':
+          description: |
+            Falta responder algo, a pessoa já confirmou, ou a sessão está encerrada. Em `PREFERENCES_INCOMPLETE`, cada
+            `pointer` indica uma propriedade de `answers`, em `getMySessionPreferences`.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ValidationProblemDetails'
+              examples:
+                PREFERENCES_INCOMPLETE:
+                  summary: Há perguntas sem resposta (BR-PREF-006)
+                  value:
+                    type: /problems/preferences-incomplete
+                    title: Preferences incomplete
+                    status: 409
+                    code: PREFERENCES_INCOMPLETE
+                    traceId: 4bf92f3577b34da6
+                    errors:
+                      - { pointer: '#/budget', code: REQUIRED }
+                PREFERENCES_ALREADY_CONFIRMED:
+                  $ref: '#/components/examples/PreferencesAlreadyConfirmed'
+                SESSION_STATE_CONFLICT:
+                  $ref: '#/components/examples/SessionStateConflict'
+        '412':
+          $ref: '#/components/responses/PreconditionFailed'
+        '428':
+          $ref: '#/components/responses/PreconditionRequired'
+        default:
+          $ref: '#/components/responses/UnexpectedError'
+
+  /dating-sessions/{sessionId}/preferences/me/reopen:
+    parameters:
+      - $ref: '#/components/parameters/SessionId'
+    post:
+      operationId: reopenMyPreferences
+      x-contract-status: approved
+      tags: [Session preferences]
+      summary: Desfazer a própria confirmação para alterar
+      description: |
+        Vale até a escolha da experiência e mantém a confirmação do outro participante (BR-SESSION-012). Se a sessão
+        estava em `READY_FOR_MATCHING` ou `MATCHED`, ela volta para `COLLECTING_PREFERENCES`, e o resultado e as
+        recomendações deixam de existir.
+      responses:
+        '200':
+          description: Confirmação desfeita. Devolve a sessão com o novo estado.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DatingSession'
+              examples:
+                collectingPreferences:
+                  $ref: '#/components/examples/CollectingPreferencesSession'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '404':
+          $ref: '#/components/responses/SessionNotFound'
+        '409':
+          description: A pessoa ainda não confirmou, ou a sessão está encerrada.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+              examples:
+                PREFERENCES_NOT_CONFIRMED:
+                  value:
+                    type: /problems/preferences-not-confirmed
+                    title: Preferences not confirmed
+                    status: 409
+                    code: PREFERENCES_NOT_CONFIRMED
+                    traceId: 4bf92f3577b34da6
+                SESSION_STATE_CONFLICT:
+                  $ref: '#/components/examples/SessionStateConflict'
+        default:
+          $ref: '#/components/responses/UnexpectedError'
+
+  /dating-sessions/{sessionId}/search-origin/proposal:
+    parameters:
+      - $ref: '#/components/parameters/SessionId'
+    put:
+      operationId: proposeSearchOrigin
+      x-contract-status: approved
+      tags: [Search origin]
+      summary: Propor o lugar da busca
+      description: |
+        Qualquer participante propõe, e o outro aceita (BR-SEARCH-002). Uma proposta nova substitui a que estava
+        aguardando. O que acontece quando já há um lugar aceito ainda será decidido (DP-033).
+
+        É um lugar escolhido, e não a posição de quem propõe (BR-SEARCH-001).
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProposeSearchOriginRequest'
+            example:
+              label: Praça Exemplo, Centro
+              point: { latitude: -23.55, longitude: -46.63 }
+      responses:
+        '200':
+          description: Proposta registrada. Devolve a sessão.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DatingSession'
+              examples:
+                collectingPreferences:
+                  $ref: '#/components/examples/CollectingPreferencesSession'
+        '400':
+          $ref: '#/components/responses/MalformedRequest'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '404':
+          $ref: '#/components/responses/SessionNotFound'
+        '409':
+          $ref: '#/components/responses/SessionStateConflict'
+        '422':
+          $ref: '#/components/responses/ValidationFailed'
+        default:
+          $ref: '#/components/responses/UnexpectedError'
+
+  /dating-sessions/{sessionId}/search-origin/accept:
+    parameters:
+      - $ref: '#/components/parameters/SessionId'
+    post:
+      operationId: acceptSearchOrigin
+      x-contract-status: approved
+      tags: [Search origin]
+      summary: Aceitar o lugar proposto
+      description: |
+        Só quem não propôs pode aceitar. O `proposalId` garante que a pessoa aceita o lugar que viu, e não outro
+        proposto nesse meio-tempo.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AcceptSearchOriginRequest'
+            example:
+              proposalId: prp_4mZx8C
+      responses:
+        '200':
+          description: Lugar aceito. Devolve a sessão.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DatingSession'
+              examples:
+                matched:
+                  $ref: '#/components/examples/MatchedSession'
+        '400':
+          $ref: '#/components/responses/MalformedRequest'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          description: Quem propôs não pode aceitar a própria proposta.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+              examples:
+                OWN_PROPOSAL:
+                  value:
+                    type: /problems/own-proposal
+                    title: The other participant must accept this proposal
+                    status: 403
+                    code: OWN_PROPOSAL
+                    traceId: 4bf92f3577b34da6
+        '404':
+          $ref: '#/components/responses/SessionNotFound'
+        '409':
+          description: A proposta foi substituída ou já foi aceita, ou a sessão está encerrada.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+              examples:
+                PROPOSAL_NOT_PENDING:
+                  value:
+                    type: /problems/proposal-not-pending
+                    title: Proposal not pending
+                    status: 409
+                    code: PROPOSAL_NOT_PENDING
+                    traceId: 4bf92f3577b34da6
+                SESSION_STATE_CONFLICT:
+                  $ref: '#/components/examples/SessionStateConflict'
+        '422':
+          $ref: '#/components/responses/ValidationFailed'
+        default:
+          $ref: '#/components/responses/UnexpectedError'
+
+  /dating-sessions/{sessionId}/invitations:
+    parameters:
+      - $ref: '#/components/parameters/SessionId'
+    post:
+      operationId: createInvitation
+      x-contract-status: approved
+      tags: [Invitations]
+      summary: Emitir um convite
+      description: |
+        Vale em `DRAFT` e em `AWAITING_PARTICIPANT`. O convite anterior deixa de valer (BR-INVITE-002), e por isso
+        repetir o pedido depois de uma falha de rede é seguro.
+
+        O `token` aparece só nesta resposta. O servidor guarda apenas um hash dele.
+      responses:
+        '201':
+          description: Convite emitido.
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/NoStore'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CreatedInvitation'
+              example:
+                token: exemplo-de-token-de-convite-ficticio-0001
+                expiresAt: '2026-12-19T18:05:00Z'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '404':
+          $ref: '#/components/responses/SessionNotFound'
+        '409':
+          $ref: '#/components/responses/SessionStateConflict'
+        '429':
+          $ref: '#/components/responses/RateLimitExceeded'
+        default:
+          $ref: '#/components/responses/UnexpectedError'
+
+  /invitations/accept:
+    post:
+      operationId: acceptInvitation
+      x-contract-status: preliminary
+      tags: [Invitations]
+      summary: Aceitar um convite
+      description: |
+        Coloca a pessoa na sessão como convidada, que passa para `COLLECTING_PREFERENCES`. Usar o convite e ocupar a vaga
+        são uma operação só: se duas pessoas tentarem ao mesmo tempo, só uma entra (BR-SESSION-002).
+
+        O token vai no corpo, porque endereços ficam em históricos e registros. Repetir o pedido com o mesmo token, pela
+        pessoa que entrou com ele, devolve a mesma sessão.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AcceptInvitationRequest'
+            example:
+              token: exemplo-de-token-de-convite-ficticio-0001
+      responses:
+        '200':
+          description: A pessoa participa da sessão.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DatingSession'
+              examples:
+                collectingPreferences:
+                  $ref: '#/components/examples/CollectingPreferencesSession'
+        '400':
+          $ref: '#/components/responses/MalformedRequest'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '404':
+          description: |
+            O convite não existe, já foi usado por outra pessoa, foi substituído ou é de uma sessão encerrada. A resposta
+            não diz qual dos casos.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+              examples:
+                INVITATION_INVALID:
+                  value:
+                    type: /problems/invitation-invalid
+                    title: Invitation invalid
+                    status: 404
+                    code: INVITATION_INVALID
+                    traceId: 4bf92f3577b34da6
+        '409':
+          description: O convite venceu (BR-INVITE-001), ou a pessoa é quem criou a sessão (BR-SESSION-003).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+              examples:
+                INVITATION_EXPIRED:
+                  value:
+                    type: /problems/invitation-expired
+                    title: Invitation expired
+                    status: 409
+                    code: INVITATION_EXPIRED
+                    traceId: 4bf92f3577b34da6
+                ALREADY_PARTICIPANT:
+                  value:
+                    type: /problems/already-participant
+                    title: Already a participant
+                    status: 409
+                    code: ALREADY_PARTICIPANT
+                    traceId: 4bf92f3577b34da6
+        '422':
+          $ref: '#/components/responses/ValidationFailed'
+        '429':
+          $ref: '#/components/responses/RateLimitExceeded'
+        default:
+          $ref: '#/components/responses/UnexpectedError'
+
+  /dating-sessions/{sessionId}/matching:
+    parameters:
+      - $ref: '#/components/parameters/SessionId'
+    post:
+      operationId: requestMatching
+      x-contract-status: preliminary
+      tags: [Matching]
+      summary: Calcular o que as duas pessoas têm em comum
+      description: |
+        O cálculo é feito durante o pedido. A sessão passa de `READY_FOR_MATCHING` para `MATCHED`.
+
+        Em `MATCHED`, devolve o resultado que já existe. Assim, repetir o pedido é seguro, inclusive quando os dois pedem
+        ao mesmo tempo. Se o cálculo falhar, a sessão não muda e o pedido pode ser repetido.
+      responses:
+        '200':
+          $ref: '#/components/responses/MatchResult'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '404':
+          $ref: '#/components/responses/SessionNotFound'
+        '409':
+          $ref: '#/components/responses/SessionStateConflict'
+        '429':
+          $ref: '#/components/responses/RateLimitExceeded'
+        default:
+          $ref: '#/components/responses/UnexpectedError'
+    get:
+      operationId: getMatchResult
+      x-contract-status: preliminary
+      tags: [Matching]
+      summary: Consultar o resultado
+      description: |
+        Só existe resultado enquanto ele vale. Se alguém altera o que confirmou, ele deixa de existir (BR-SESSION-012).
+      responses:
+        '200':
+          $ref: '#/components/responses/MatchResult'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '404':
+          description: A sessão não existe para quem pediu, ou ainda não há resultado.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+              examples:
+                SESSION_NOT_FOUND:
+                  $ref: '#/components/examples/SessionNotFound'
+                MATCH_RESULT_NOT_FOUND:
+                  value:
+                    type: /problems/match-result-not-found
+                    title: Match result not found
+                    status: 404
+                    code: MATCH_RESULT_NOT_FOUND
+                    traceId: 4bf92f3577b34da6
+        default:
+          $ref: '#/components/responses/UnexpectedError'
+
+  /dating-sessions/{sessionId}/recommendations:
+    parameters:
+      - $ref: '#/components/parameters/SessionId'
+    post:
+      operationId: requestRecommendations
+      x-contract-status: preliminary
+      tags: [Recommendations]
+      summary: Buscar experiências para a sessão
+      description: |
+        Exige a sessão em `MATCHED` e um lugar aceito pelos dois (BR-SEARCH-004). Se já existe uma lista para o resultado
+        e o lugar atuais, devolve a mesma, e por isso repetir o pedido é seguro.
+
+        Duas listas vazias querem dizer que nada foi encontrado. Não é um erro.
+
+        A busca é feita durante o pedido. A escolha entre isso e um processamento em segundo plano será revista quando
+        houver um fornecedor de dados (Etapa 27).
+      responses:
+        '200':
+          $ref: '#/components/responses/RecommendationList'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '404':
+          $ref: '#/components/responses/SessionNotFound'
+        '409':
+          description: O estado da sessão não permite, ou falta o lugar da busca.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+              examples:
+                SESSION_STATE_CONFLICT:
+                  $ref: '#/components/examples/SessionStateConflict'
+                SEARCH_ORIGIN_REQUIRED:
+                  value:
+                    type: /problems/search-origin-required
+                    title: Search origin required
+                    status: 409
+                    code: SEARCH_ORIGIN_REQUIRED
+                    traceId: 4bf92f3577b34da6
+        '429':
+          $ref: '#/components/responses/RateLimitExceeded'
+        '503':
+          description: A fonte de experiências está fora do ar. A sessão não muda.
+          headers:
+            Retry-After:
+              $ref: '#/components/headers/RetryAfter'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+              examples:
+                SERVICE_UNAVAILABLE:
+                  value:
+                    type: /problems/service-unavailable
+                    title: Service unavailable
+                    status: 503
+                    code: SERVICE_UNAVAILABLE
+                    traceId: 4bf92f3577b34da6
+        default:
+          $ref: '#/components/responses/UnexpectedError'
+    get:
+      operationId: getRecommendations
+      x-contract-status: preliminary
+      tags: [Recommendations]
+      summary: Consultar as experiências recomendadas
+      responses:
+        '200':
+          $ref: '#/components/responses/RecommendationList'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '404':
+          description: A sessão não existe para quem pediu, ou ainda não há recomendações.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+              examples:
+                SESSION_NOT_FOUND:
+                  $ref: '#/components/examples/SessionNotFound'
+                RECOMMENDATIONS_NOT_FOUND:
+                  value:
+                    type: /problems/recommendations-not-found
+                    title: Recommendations not found
+                    status: 404
+                    code: RECOMMENDATIONS_NOT_FOUND
+                    traceId: 4bf92f3577b34da6
+        default:
+          $ref: '#/components/responses/UnexpectedError'
+
+  /experiences/{experienceId}:
+    parameters:
+      - name: experienceId
+        in: path
+        required: true
+        description: Identificador da experiência.
+        schema:
+          $ref: '#/components/schemas/Id'
+        example: exp_2Lw6Tn
+    get:
+      operationId: getExperience
+      x-contract-status: preliminary
+      tags: [Recommendations]
+      summary: Consultar uma experiência
+      description: Informações públicas da experiência, sem relação com nenhuma sessão ou pessoa.
+      responses:
+        '200':
+          description: A experiência.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Experience'
+              examples:
+                experience:
+                  $ref: '#/components/examples/Experience'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '404':
+          description: A experiência não existe ou deixou de ser oferecida pela fonte.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+              examples:
+                EXPERIENCE_NOT_FOUND:
+                  value:
+                    type: /problems/experience-not-found
+                    title: Experience not found
+                    status: 404
+                    code: EXPERIENCE_NOT_FOUND
+                    traceId: 4bf92f3577b34da6
+        default:
+          $ref: '#/components/responses/UnexpectedError'
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      description: |
+        Token de acesso recebido em `loginUser` ou `refreshTokens`. É opaco para o cliente: o formato não faz parte do
+        contrato e pode mudar.
+
+  parameters:
+    SessionId:
+      name: sessionId
+      in: path
+      required: true
+      description: Identificador da sessão. Conhecê-lo não dá acesso a ela.
+      schema:
+        $ref: '#/components/schemas/Id'
+      example: ses_9fKq3W
+    Cursor:
+      name: cursor
+      in: query
+      required: false
+      description: O `nextCursor` da página anterior. Sem ele, a resposta é a primeira página.
+      schema:
+        type: string
+        minLength: 1
+        maxLength: 512
+    Limit:
+      name: limit
+      in: query
+      required: false
+      description: Quantos itens devolver.
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 50
+        default: 20
+    IdempotencyKey:
+      name: Idempotency-Key
+      in: header
+      required: true
+      description: |
+        Valor único gerado pelo cliente para cada intenção, como um UUID. Repetir o pedido com a mesma chave devolve a
+        resposta do primeiro, sem criar outro recurso.
+      schema:
+        type: string
+        minLength: 16
+        maxLength: 64
+      example: 5f0c9a52-6d0e-4a53-9d0f-6f2f0e9b7c11
+    IfMatch:
+      name: If-Match
+      in: header
+      required: true
+      description: |
+        O `ETag` recebido na última leitura. Se o recurso mudou desde então, a resposta é `412` e nada é alterado.
+      schema:
+        type: string
+        minLength: 3
+        maxLength: 128
+      example: '"v3"'
+
+  headers:
+    ETag:
+      description: Versão do recurso, opaca. Envie em `If-Match` para alterar ou confirmar.
+      required: true
+      schema:
+        type: string
+        examples: ['"v3"']
+    NoStore:
+      description: Sempre `no-store`, para que nada guarde a credencial no caminho.
+      required: true
+      schema:
+        type: string
+        enum: [no-store]
+    WWWAuthenticate:
+      description: Esquema de autenticação esperado.
+      required: true
+      schema:
+        type: string
+        examples: [Bearer]
+    RetryAfter:
+      description: Segundos até valer a pena tentar de novo.
+      schema:
+        type: integer
+        minimum: 1
+        examples: [30]
+
+  requestBodies:
+    PreferenceAnswers:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/PreferenceAnswers'
+          examples:
+            complete:
+              summary: Todas as perguntas respondidas
+              value:
+                interests: { answer: INFORMED, codes: [MUSIC, NATURE] }
+                dietaryRestrictions: { answer: NONE }
+                accessibilityNeeds: { answer: DECLINED }
+                budget:
+                  answer: INFORMED
+                  kind: CONSTRAINT
+                  budget:
+                    minimum: { amountInMinorUnits: 0, currency: BRL }
+                    maximum: { amountInMinorUnits: 12000, currency: BRL }
+                    basis: PER_PERSON
+                searchRadius: { answer: INFORMED, kind: PREFERENCE, meters: 8000 }
+            partial:
+              summary: Ainda faltam respostas
+              value:
+                interests: { answer: INFORMED, codes: [GASTRONOMY] }
+                dietaryRestrictions:
+                  { answer: INFORMED, codes: [EXAMPLE_DIETARY], consentGiven: true }
+                accessibilityNeeds: null
+                budget: null
+                searchRadius: null
+
+  responses:
+    AuthTokens:
+      description: Tokens para usar nas outras operações.
+      headers:
+        Cache-Control:
+          $ref: '#/components/headers/NoStore'
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/AuthTokens'
+          example:
+            tokenType: Bearer
+            accessToken: exemplo-de-token-de-acesso-ficticio
+            expiresInSeconds: 900
+            refreshToken: exemplo-de-refresh-token-ficticio
+    UserPreferences:
+      description: As preferências gerais da pessoa.
+      headers:
+        ETag:
+          $ref: '#/components/headers/ETag'
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/PreferenceAnswers'
+          examples:
+            neverAnswered:
+              summary: Quem nunca respondeu
+              value:
+                interests: null
+                dietaryRestrictions: null
+                accessibilityNeeds: null
+                budget: null
+                searchRadius: null
+    SessionPreferences:
+      description: As preferências da pessoa nesta sessão.
+      headers:
+        ETag:
+          $ref: '#/components/headers/ETag'
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/SessionPreferences'
+          example:
+            isConfirmed: false
+            answers:
+              interests: { answer: INFORMED, codes: [MUSIC, NATURE] }
+              dietaryRestrictions: { answer: NONE }
+              accessibilityNeeds: { answer: DECLINED }
+              budget: null
+              searchRadius: { answer: INFORMED, kind: PREFERENCE, meters: 8000 }
+    MatchResult:
+      description: O resultado que vale para a sessão.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/MatchResult'
+          examples:
+            withScore:
+              summary: Os dois informaram interesses
+              value:
+                id: mat_8Rt5Vd
+                score: 50
+                explanation: Vocês dois gostam de música.
+                commonInterests: [MUSIC]
+                notices: []
+                policyVersion: example
+                calculatedAt: '2026-12-13T14:30:00Z'
+            withoutScore:
+              summary: Alguém preferiu não informar interesses
+              value:
+                id: mat_8Rt5Vd
+                score: null
+                explanation: Faltam informações para comparar os interesses.
+                commonInterests: []
+                notices: [NO_COMMON_BUDGET]
+                policyVersion: example
+                calculatedAt: '2026-12-13T14:30:00Z'
+    RecommendationList:
+      description: As recomendações que valem para a sessão.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/RecommendationList'
+          example:
+            matchResultId: mat_8Rt5Vd
+            suitable:
+              - experience:
+                  id: exp_2Lw6Tn
+                  name: Roda de choro fictícia
+                  interests: [MUSIC]
+                  venue:
+                    name: Casa de Cultura Exemplo
+                    address: Rua Fictícia, 100
+                    point: { latitude: -23.551, longitude: -46.634 }
+                  estimatedPrice:
+                    minimum: { amountInMinorUnits: 4000, currency: BRL }
+                    maximum: { amountInMinorUnits: 8000, currency: BRL }
+                    basis: PER_PERSON
+                  informationUpdatedAt: '2026-12-10T09:00:00Z'
+                distanceMeters: 450
+                reasons: [Tem música, um interesse dos dois.]
+            needsConfirmation:
+              - experience:
+                  id: exp_5Hc9Pz
+                  name: Trilha guiada fictícia
+                  interests: [NATURE, OUTDOORS]
+                  venue: null
+                  estimatedPrice: null
+                  informationUpdatedAt: '2026-12-10T09:00:00Z'
+                distanceMeters: null
+                reasons: [Fica ao ar livre.]
+                unknowns: [PRICE, DISTANCE]
+
+    MalformedRequest:
+      description: |
+        O pedido não pôde ser lido: JSON inválido ou cabeçalho obrigatório ausente ou malformado. É defeito do cliente, e
+        não um erro da pessoa.
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ProblemDetails'
+          examples:
+            MALFORMED_REQUEST:
+              value:
+                type: /problems/malformed-request
+                title: Malformed request
+                status: 400
+                code: MALFORMED_REQUEST
+                traceId: 4bf92f3577b34da6
+    Unauthenticated:
+      description: Falta o token de acesso, ou ele não vale mais.
+      headers:
+        WWW-Authenticate:
+          $ref: '#/components/headers/WWWAuthenticate'
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ProblemDetails'
+          examples:
+            UNAUTHENTICATED:
+              value:
+                type: /problems/unauthenticated
+                title: Unauthenticated
+                status: 401
+                code: UNAUTHENTICATED
+                traceId: 4bf92f3577b34da6
+    SessionNotFound:
+      description: |
+        A sessão não existe, ou quem pediu não participa dela. A resposta é a mesma, para não revelar que a sessão existe
+        (BR-PRIVACY-002).
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ProblemDetails'
+          examples:
+            SESSION_NOT_FOUND:
+              $ref: '#/components/examples/SessionNotFound'
+    SessionStateConflict:
+      description: O estado atual da sessão não permite a operação. Consulte a sessão de novo.
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ProblemDetails'
+          examples:
+            SESSION_STATE_CONFLICT:
+              $ref: '#/components/examples/SessionStateConflict'
+    PreconditionFailed:
+      description: O recurso mudou desde a última leitura. Leia de novo e mostre a versão atual à pessoa.
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ProblemDetails'
+          examples:
+            PRECONDITION_FAILED:
+              value:
+                type: /problems/precondition-failed
+                title: Precondition failed
+                status: 412
+                code: PRECONDITION_FAILED
+                traceId: 4bf92f3577b34da6
+    PreconditionRequired:
+      description: Faltou o cabeçalho `If-Match`.
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ProblemDetails'
+          examples:
+            PRECONDITION_REQUIRED:
+              value:
+                type: /problems/precondition-required
+                title: Precondition required
+                status: 428
+                code: PRECONDITION_REQUIRED
+                traceId: 4bf92f3577b34da6
+    ValidationFailed:
+      description: O pedido foi lido, mas um ou mais valores não são aceitos.
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ValidationProblemDetails'
+          examples:
+            VALIDATION_ERROR:
+              value:
+                type: /problems/validation-error
+                title: Validation error
+                status: 422
+                code: VALIDATION_ERROR
+                traceId: 4bf92f3577b34da6
+                errors:
+                  - { pointer: '#/budget/budget/minimum', code: MINIMUM_ABOVE_MAXIMUM }
+    RateLimitExceeded:
+      description: Pedidos demais em pouco tempo.
+      headers:
+        Retry-After:
+          $ref: '#/components/headers/RetryAfter'
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ProblemDetails'
+          examples:
+            RATE_LIMIT_EXCEEDED:
+              value:
+                type: /problems/rate-limit-exceeded
+                title: Rate limit exceeded
+                status: 429
+                code: RATE_LIMIT_EXCEEDED
+                traceId: 4bf92f3577b34da6
+    UnexpectedError:
+      description: |
+        Qualquer outra falha, como `500` e `503`. Não traz detalhes internos: informe o `traceId` ao relatar o problema.
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ProblemDetails'
+          examples:
+            INTERNAL_ERROR:
+              value:
+                type: /problems/internal-error
+                title: Internal error
+                status: 500
+                code: INTERNAL_ERROR
+                traceId: 4bf92f3577b34da6
+
+  examples:
+    DraftSession:
+      summary: Recém-criada
+      value:
+        id: ses_9fKq3W
+        status: DRAFT
+        createdAt: '2026-12-12T18:00:00Z'
+        expiresAt: '2027-01-11T18:00:00Z'
+        creator: { userId: usr_7Yb2kQ, hasConfirmedPreferences: false }
+        guest: null
+        invitation: null
+        searchOrigin: null
+        searchOriginProposal: null
+    CollectingPreferencesSession:
+      summary: Os dois entraram, um confirmou e há um lugar proposto
+      value:
+        id: ses_9fKq3W
+        status: COLLECTING_PREFERENCES
+        createdAt: '2026-12-12T18:00:00Z'
+        expiresAt: '2027-01-11T18:00:00Z'
+        creator: { userId: usr_7Yb2kQ, hasConfirmedPreferences: true }
+        guest: { userId: usr_3Nd8Xs, hasConfirmedPreferences: false }
+        invitation: null
+        searchOrigin: null
+        searchOriginProposal:
+          id: prp_4mZx8C
+          proposedBy: usr_7Yb2kQ
+          label: Praça Exemplo, Centro
+          point: { latitude: -23.55, longitude: -46.63 }
+    MatchedSession:
+      summary: Com resultado e lugar aceito
+      value:
+        id: ses_9fKq3W
+        status: MATCHED
+        createdAt: '2026-12-12T18:00:00Z'
+        expiresAt: '2027-01-11T18:00:00Z'
+        creator: { userId: usr_7Yb2kQ, hasConfirmedPreferences: true }
+        guest: { userId: usr_3Nd8Xs, hasConfirmedPreferences: true }
+        invitation: null
+        searchOrigin:
+          label: Praça Exemplo, Centro
+          point: { latitude: -23.55, longitude: -46.63 }
+        searchOriginProposal: null
+    Experience:
+      summary: Com todas as informações conhecidas
+      value:
+        id: exp_2Lw6Tn
+        name: Roda de choro fictícia
+        interests: [MUSIC]
+        venue:
+          name: Casa de Cultura Exemplo
+          address: Rua Fictícia, 100
+          point: { latitude: -23.551, longitude: -46.634 }
+        estimatedPrice:
+          minimum: { amountInMinorUnits: 4000, currency: BRL }
+          maximum: { amountInMinorUnits: 8000, currency: BRL }
+          basis: PER_PERSON
+        informationUpdatedAt: '2026-12-10T09:00:00Z'
+    SessionNotFound:
+      value:
+        type: /problems/session-not-found
+        title: Session not found
+        status: 404
+        code: SESSION_NOT_FOUND
+        traceId: 4bf92f3577b34da6
+    SessionStateConflict:
+      value:
+        type: /problems/session-state-conflict
+        title: Session state conflict
+        status: 409
+        code: SESSION_STATE_CONFLICT
+        detail: The session is CANCELLED.
+        traceId: 4bf92f3577b34da6
+    PreferencesAlreadyConfirmed:
+      value:
+        type: /problems/preferences-already-confirmed
+        title: Preferences already confirmed
+        status: 409
+        code: PREFERENCES_ALREADY_CONFIRMED
+        traceId: 4bf92f3577b34da6
+
+  schemas:
+    Id:
+      type: string
+      description: Identificador opaco, criado pelo servidor. Não deduza nada do conteúdo.
+      minLength: 1
+      maxLength: 64
+      pattern: ^[A-Za-z0-9_-]+$
+    Token:
+      type: string
+      description: Credencial opaca. Nunca registre em logs, endereços ou ferramentas de análise.
+      minLength: 1
+      maxLength: 4096
+    Email:
+      type: string
+      description: Endereço usado para entrar.
+      format: email
+      minLength: 3
+      maxLength: 254
+    NewPassword:
+      type: string
+      format: password
+      description: O tamanho mínimo e a verificação de senhas vazadas ainda serão decididos na Etapa 21.
+      minLength: 8
+      maxLength: 128
+
+    RegisterRequest:
+      type: object
+      additionalProperties: false
+      required: [email, password]
+      properties:
+        email:
+          $ref: '#/components/schemas/Email'
+        password:
+          $ref: '#/components/schemas/NewPassword'
+    LoginRequest:
+      type: object
+      additionalProperties: false
+      required: [email, password]
+      properties:
+        email:
+          $ref: '#/components/schemas/Email'
+        password:
+          type: string
+          format: password
+          description: Sem o limite mínimo do cadastro, que pode mudar depois que a conta foi criada.
+          minLength: 1
+          maxLength: 128
+    RefreshTokenRequest:
+      type: object
+      additionalProperties: false
+      required: [refreshToken]
+      properties:
+        refreshToken:
+          $ref: '#/components/schemas/Token'
+    ForgotPasswordRequest:
+      type: object
+      additionalProperties: false
+      required: [email]
+      properties:
+        email:
+          $ref: '#/components/schemas/Email'
+    ResetPasswordRequest:
+      type: object
+      additionalProperties: false
+      required: [token, newPassword]
+      properties:
+        token:
+          $ref: '#/components/schemas/Token'
+        newPassword:
+          $ref: '#/components/schemas/NewPassword'
+    AuthTokens:
+      type: object
+      required: [tokenType, accessToken, expiresInSeconds, refreshToken]
+      properties:
+        tokenType:
+          type: string
+          enum: [Bearer]
+        accessToken:
+          $ref: '#/components/schemas/Token'
+        expiresInSeconds:
+          type: integer
+          description: Validade do token de acesso, a partir desta resposta.
+          minimum: 1
+        refreshToken:
+          $ref: '#/components/schemas/Token'
+
+    User:
+      type: object
+      description: Dados privados da própria conta. Nunca são mostrados ao outro participante.
+      required: [id, email]
+      properties:
+        id:
+          $ref: '#/components/schemas/Id'
+        email:
+          $ref: '#/components/schemas/Email'
+
+    CatalogCode:
+      type: string
+      description: |
+        Código de um item de catálogo. Não é uma enumeração: o catálogo cresce sem uma versão nova do contrato. Trate um
+        código desconhecido como um item sem nome.
+      minLength: 1
+      maxLength: 50
+      pattern: ^[A-Z][A-Z0-9_]*$
+    CatalogItem:
+      type: object
+      required: [code, label]
+      properties:
+        code:
+          $ref: '#/components/schemas/CatalogCode'
+        label:
+          type: string
+          description: Nome em português, pronto para exibir.
+          minLength: 1
+          maxLength: 80
+    InterestList:
+      type: object
+      required: [items]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/CatalogItem'
+    RestrictionLists:
+      type: object
+      required: [dietary, accessibility]
+      properties:
+        dietary:
+          type: array
+          items:
+            $ref: '#/components/schemas/CatalogItem'
+        accessibility:
+          type: array
+          items:
+            $ref: '#/components/schemas/CatalogItem'
+
+    Money:
+      type: object
+      description: |
+        Quantia na menor unidade da moeda: R$ 12,50 é `1250` de `BRL` (BR-MONEY-001). Na primeira versão, os orçamentos
+        aceitam só `BRL` (BR-MONEY-003).
+      required: [amountInMinorUnits, currency]
+      properties:
+        amountInMinorUnits:
+          type: integer
+          format: int64
+          description: O máximo é o maior inteiro que o JavaScript representa sem perda.
+          minimum: 0
+          maximum: 9007199254740991
+        currency:
+          type: string
+          description: Código ISO 4217.
+          pattern: ^[A-Z]{3}$
+    PriceRange:
+      type: object
+      description: |
+        Faixa de valores na mesma moeda. O mínimo não passa do máximo (BR-BUDGET-001), e a base é sempre informada
+        (BR-BUDGET-002).
+      required: [minimum, maximum, basis]
+      properties:
+        minimum:
+          $ref: '#/components/schemas/Money'
+        maximum:
+          $ref: '#/components/schemas/Money'
+        basis:
+          type: string
+          description: Se os valores são por pessoa ou para os dois.
+          enum: [PER_PERSON, TOTAL]
+    GeoPoint:
+      type: object
+      description: Coordenadas em graus decimais, WGS 84 (BR-GEO-001).
+      required: [latitude, longitude]
+      properties:
+        latitude:
+          type: number
+          format: double
+          minimum: -90
+          maximum: 90
+        longitude:
+          type: number
+          format: double
+          minimum: -180
+          maximum: 180
+
+    PreferenceAnswers:
+      type: object
+      description: |
+        As respostas de uma pessoa. Todas as propriedades são obrigatórias, e cada uma diz uma destas coisas:
+
+        - `null`: ainda não respondeu. Impede a confirmação (BR-PREF-006).
+        - `DECLINED`: não quer informar. Permite confirmar, mas nunca vale como "não tenho restrição" (BR-PREF-002).
+        - `NONE`: não tem nenhuma. Só existe nas restrições.
+        - `INFORMED`: respondeu, e o valor vem junto.
+      additionalProperties: false
+      required: [interests, dietaryRestrictions, accessibilityNeeds, budget, searchRadius]
+      properties:
+        interests:
+          oneOf:
+            - $ref: '#/components/schemas/InterestsAnswer'
+            - type: 'null'
+        dietaryRestrictions:
+          oneOf:
+            - $ref: '#/components/schemas/RestrictionAnswer'
+            - type: 'null'
+        accessibilityNeeds:
+          oneOf:
+            - $ref: '#/components/schemas/RestrictionAnswer'
+            - type: 'null'
+        budget:
+          oneOf:
+            - $ref: '#/components/schemas/BudgetAnswer'
+            - type: 'null'
+        searchRadius:
+          description: Até onde a pessoa aceita ir a partir do lugar da busca. Vale a menor das duas (BR-SEARCH-003).
+          oneOf:
+            - $ref: '#/components/schemas/SearchRadiusAnswer'
+            - type: 'null'
+    DeclinedAnswer:
+      type: object
+      description: A pessoa prefere não informar.
+      additionalProperties: false
+      required: [answer]
+      properties:
+        answer:
+          type: string
+          enum: [DECLINED]
+    NoneAnswer:
+      type: object
+      description: A pessoa disse que não tem nenhuma restrição desse tipo.
+      additionalProperties: false
+      required: [answer]
+      properties:
+        answer:
+          type: string
+          enum: [NONE]
+    InterestsAnswer:
+      type: object
+      oneOf:
+        - $ref: '#/components/schemas/InformedInterests'
+        - $ref: '#/components/schemas/DeclinedAnswer'
+      discriminator:
+        propertyName: answer
+        mapping:
+          INFORMED: '#/components/schemas/InformedInterests'
+          DECLINED: '#/components/schemas/DeclinedAnswer'
+    InformedInterests:
+      type: object
+      additionalProperties: false
+      required: [answer, codes]
+      properties:
+        answer:
+          type: string
+          enum: [INFORMED]
+        codes:
+          type: array
+          description: Códigos de `listInterests`.
+          minItems: 1
+          maxItems: 50
+          uniqueItems: true
+          items:
+            $ref: '#/components/schemas/CatalogCode'
+    RestrictionAnswer:
+      type: object
+      description: |
+        Dado sensível: pode revelar saúde ou religião. Filtra as opções, mas nunca é mostrado ao outro participante
+        (BR-PRIVACY-004).
+      oneOf:
+        - $ref: '#/components/schemas/InformedRestrictions'
+        - $ref: '#/components/schemas/NoneAnswer'
+        - $ref: '#/components/schemas/DeclinedAnswer'
+      discriminator:
+        propertyName: answer
+        mapping:
+          INFORMED: '#/components/schemas/InformedRestrictions'
+          NONE: '#/components/schemas/NoneAnswer'
+          DECLINED: '#/components/schemas/DeclinedAnswer'
+    InformedRestrictions:
+      type: object
+      additionalProperties: false
+      required: [answer, codes, consentGiven]
+      properties:
+        answer:
+          type: string
+          enum: [INFORMED]
+        codes:
+          type: array
+          description: Códigos de `listRestrictions`. Sempre eliminam opções (BR-PREF-001).
+          minItems: 1
+          maxItems: 50
+          uniqueItems: true
+          items:
+            $ref: '#/components/schemas/CatalogCode'
+        consentGiven:
+          type: boolean
+          description: |
+            A pessoa consentiu especificamente com o uso deste dado (BR-PREF-005). Sem consentimento, a resposta não pode
+            ser enviada. Como registrar o texto aceito e a revogação ainda será decidido (DP-032).
+          enum: [true]
+    BudgetAnswer:
+      type: object
+      oneOf:
+        - $ref: '#/components/schemas/InformedBudget'
+        - $ref: '#/components/schemas/DeclinedAnswer'
+      discriminator:
+        propertyName: answer
+        mapping:
+          INFORMED: '#/components/schemas/InformedBudget'
+          DECLINED: '#/components/schemas/DeclinedAnswer'
+    InformedBudget:
+      type: object
+      description: O outro participante nunca vê este valor (BR-BUDGET-005).
+      additionalProperties: false
+      required: [answer, kind, budget]
+      properties:
+        answer:
+          type: string
+          enum: [INFORMED]
+        kind:
+          $ref: '#/components/schemas/PreferenceKind'
+        budget:
+          $ref: '#/components/schemas/PriceRange'
+    SearchRadiusAnswer:
+      type: object
+      oneOf:
+        - $ref: '#/components/schemas/InformedSearchRadius'
+        - $ref: '#/components/schemas/DeclinedAnswer'
+      discriminator:
+        propertyName: answer
+        mapping:
+          INFORMED: '#/components/schemas/InformedSearchRadius'
+          DECLINED: '#/components/schemas/DeclinedAnswer'
+    InformedSearchRadius:
+      type: object
+      additionalProperties: false
+      required: [answer, kind, meters]
+      properties:
+        answer:
+          type: string
+          enum: [INFORMED]
+        kind:
+          $ref: '#/components/schemas/PreferenceKind'
+        meters:
+          type: integer
+          description: |
+            O máximo é só um limite técnico: a metade da circunferência da Terra. O limite do produto ainda será decidido
+            (DP-029).
+          minimum: 1
+          maximum: 20037508
+    PreferenceKind:
+      type: string
+      description: |
+        Quem responde diz se é um desejo ou um limite (BR-PREF-007). `PREFERENCE` só muda a relevância, e `CONSTRAINT`
+        elimina opções (BR-PREF-001).
+      enum: [PREFERENCE, CONSTRAINT]
+
+    SessionPreferences:
+      type: object
+      required: [isConfirmed, answers]
+      properties:
+        isConfirmed:
+          type: boolean
+          description: Se `true`, as respostas não mudam até `reopenMyPreferences`.
+        answers:
+          $ref: '#/components/schemas/PreferenceAnswers'
+
+    DatingSessionStatus:
+      type: string
+      description: |
+        Estado da sessão. Só o servidor muda o estado, como efeito das operações. Um valor novo é uma mudança
+        incompatível.
+      enum:
+        - DRAFT
+        - AWAITING_PARTICIPANT
+        - COLLECTING_PREFERENCES
+        - READY_FOR_MATCHING
+        - MATCHED
+        - COMPLETED
+        - CANCELLED
+        - EXPIRED
+    Participant:
+      type: object
+      required: [userId, hasConfirmedPreferences]
+      properties:
+        userId:
+          $ref: '#/components/schemas/Id'
+        hasConfirmedPreferences:
+          type: boolean
+    DatingSession:
+      type: object
+      required:
+        - id
+        - status
+        - createdAt
+        - expiresAt
+        - creator
+        - guest
+        - invitation
+        - searchOrigin
+        - searchOriginProposal
+      properties:
+        id:
+          $ref: '#/components/schemas/Id'
+        status:
+          $ref: '#/components/schemas/DatingSessionStatus'
+        createdAt:
+          type: string
+          format: date-time
+        expiresAt:
+          type: string
+          format: date-time
+          description: Quando a sessão expira, se não for encerrada antes (BR-SESSION-013).
+        creator:
+          $ref: '#/components/schemas/Participant'
+        guest:
+          description: '`null` enquanto ninguém entrou.'
+          oneOf:
+            - $ref: '#/components/schemas/Participant'
+            - type: 'null'
+        invitation:
+          description: O convite que vale agora. `null` se não há nenhum, se venceu ou se já foi usado.
+          oneOf:
+            - $ref: '#/components/schemas/ActiveInvitation'
+            - type: 'null'
+        searchOrigin:
+          description: O lugar aceito pelos dois. `null` enquanto não houver.
+          oneOf:
+            - $ref: '#/components/schemas/SearchOrigin'
+            - type: 'null'
+        searchOriginProposal:
+          description: O lugar que aguarda resposta. `null` se não houver.
+          oneOf:
+            - $ref: '#/components/schemas/SearchOriginProposal'
+            - type: 'null'
+    DatingSessionPage:
+      type: object
+      required: [items, nextCursor]
+      properties:
+        items:
+          type: array
+          maxItems: 50
+          items:
+            $ref: '#/components/schemas/DatingSession'
+        nextCursor:
+          type: [string, 'null']
+          description: Cursor da próxima página. `null` na última.
+          maxLength: 512
+
+    PlaceLabel:
+      type: string
+      description: Nome que permite aos dois reconhecer o lugar.
+      minLength: 1
+      maxLength: 120
+    SearchOrigin:
+      type: object
+      required: [label, point]
+      properties:
+        label:
+          $ref: '#/components/schemas/PlaceLabel'
+        point:
+          $ref: '#/components/schemas/GeoPoint'
+    SearchOriginProposal:
+      type: object
+      required: [id, proposedBy, label, point]
+      properties:
+        id:
+          $ref: '#/components/schemas/Id'
+        proposedBy:
+          description: '`userId` de quem propôs. O outro participante é quem aceita.'
+          $ref: '#/components/schemas/Id'
+        label:
+          $ref: '#/components/schemas/PlaceLabel'
+        point:
+          $ref: '#/components/schemas/GeoPoint'
+    ProposeSearchOriginRequest:
+      type: object
+      additionalProperties: false
+      required: [label, point]
+      properties:
+        label:
+          $ref: '#/components/schemas/PlaceLabel'
+        point:
+          $ref: '#/components/schemas/GeoPoint'
+    AcceptSearchOriginRequest:
+      type: object
+      additionalProperties: false
+      required: [proposalId]
+      properties:
+        proposalId:
+          $ref: '#/components/schemas/Id'
+
+    InvitationToken:
+      type: string
+      description: |
+        Credencial de uso único. Quem a tem pode entrar na sessão. Não contém dados pessoais e não serve de identificador.
+      minLength: 32
+      maxLength: 256
+    CreatedInvitation:
+      type: object
+      required: [token, expiresAt]
+      properties:
+        token:
+          $ref: '#/components/schemas/InvitationToken'
+        expiresAt:
+          type: string
+          format: date-time
+          description: Quando o convite vence (BR-INVITE-001).
+    ActiveInvitation:
+      type: object
+      description: Só o prazo. O token não volta a ser mostrado.
+      required: [expiresAt]
+      properties:
+        expiresAt:
+          type: string
+          format: date-time
+    AcceptInvitationRequest:
+      type: object
+      additionalProperties: false
+      required: [token]
+      properties:
+        token:
+          $ref: '#/components/schemas/InvitationToken'
+
+    MatchResult:
+      type: object
+      description: |
+        O que as duas pessoas têm em comum para um encontro. Não é uma avaliação de afinidade amorosa (BR-MATCH-001). Não
+        inclui respostas que só uma delas deu (BR-PRIVACY-003).
+
+        Foi calculado com as preferências confirmadas, que não mudam enquanto o resultado existe. Cada pessoa vê as suas
+        em `getMySessionPreferences`.
+      required: [id, score, explanation, commonInterests, notices, policyVersion, calculatedAt]
+      properties:
+        id:
+          $ref: '#/components/schemas/Id'
+        score:
+          type: [integer, 'null']
+          description: |
+            De 0, nenhuma coincidência, a 100, coincidência total no que foi informado (BR-MATCH-003). `null` se faltou
+            informação para comparar: falta de resposta não é falta de coincidência. O que mostrar nesse caso ainda será
+            decidido (DP-030).
+          minimum: 0
+          maximum: 100
+        explanation:
+          type: string
+          description: Justificativa em português, pronta para exibir. Mostre sempre junto da pontuação.
+          minLength: 1
+          maxLength: 500
+        commonInterests:
+          type: array
+          uniqueItems: true
+          items:
+            $ref: '#/components/schemas/CatalogCode'
+        notices:
+          type: array
+          uniqueItems: true
+          items:
+            $ref: '#/components/schemas/MatchNotice'
+        policyVersion:
+          type: string
+          description: Versão da política que gerou o resultado.
+          minLength: 1
+          maxLength: 50
+        calculatedAt:
+          type: string
+          format: date-time
+    MatchNotice:
+      type: string
+      description: |
+        Aviso que os dois recebem. `NO_COMMON_BUDGET`: não há faixa de orçamento que sirva aos dois. Não diz os valores
+        de ninguém (BR-BUDGET-005).
+
+        Podem surgir valores novos: ignore os que não conhecer.
+      enum: [NO_COMMON_BUDGET]
+
+    Venue:
+      type: object
+      required: [name, address, point]
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 200
+        address:
+          type: [string, 'null']
+          description: '`null` se a fonte não informa.'
+          maxLength: 300
+        point:
+          description: '`null` se a fonte não informa.'
+          oneOf:
+            - $ref: '#/components/schemas/GeoPoint'
+            - type: 'null'
+    Experience:
+      type: object
+      description: |
+        Um programa possível. `null` quer dizer "desconhecido", e nunca "não tem" ou "não custa" (BR-REC-002). Nada é
+        inventado (BR-REC-003), e o formato não depende de quem fornece os dados.
+      required: [id, name, interests, venue, estimatedPrice, informationUpdatedAt]
+      properties:
+        id:
+          $ref: '#/components/schemas/Id'
+        name:
+          type: string
+          minLength: 1
+          maxLength: 200
+        interests:
+          type: array
+          description: Temas do catálogo a que a experiência pertence.
+          uniqueItems: true
+          items:
+            $ref: '#/components/schemas/CatalogCode'
+        venue:
+          description: '`null` se o lugar é desconhecido.'
+          oneOf:
+            - $ref: '#/components/schemas/Venue'
+            - type: 'null'
+        estimatedPrice:
+          description: Estimativa, e não garantia. `null` se o preço é desconhecido.
+          oneOf:
+            - $ref: '#/components/schemas/PriceRange'
+            - type: 'null'
+        informationUpdatedAt:
+          type: string
+          format: date-time
+          description: Quando as informações foram obtidas da fonte.
+    Recommendation:
+      type: object
+      required: [experience, distanceMeters, reasons]
+      properties:
+        experience:
+          $ref: '#/components/schemas/Experience'
+        distanceMeters:
+          type: [integer, 'null']
+          description: Distância em linha reta a partir do lugar da busca. `null` se é desconhecida.
+          minimum: 0
+        reasons:
+          type: array
+          description: |
+            Motivos em português, prontos para exibir. Nunca citam uma restrição alimentar ou de acessibilidade do outro
+            participante, e por isso cada um pode receber textos diferentes.
+          minItems: 1
+          items:
+            type: string
+            minLength: 1
+            maxLength: 200
+    UnconfirmedRecommendation:
+      description: Uma experiência que pode não respeitar uma restrição, porque falta informação (BR-REC-004).
+      allOf:
+        - $ref: '#/components/schemas/Recommendation'
+        - type: object
+          required: [unknowns]
+          properties:
+            unknowns:
+              type: array
+              description: |
+                O que falta confirmar. Pode vir vazia: a informação que falta diz respeito a algo que não pode ser mostrado
+                a quem pediu. Nesse caso, mostre só o aviso geral (DP-031).
+              uniqueItems: true
+              items:
+                $ref: '#/components/schemas/UnknownInformation'
+    UnknownInformation:
+      type: string
+      description: |
+        `DIETARY` e `ACCESSIBILITY` aparecem só para quem informou a restrição (BR-PRIVACY-004).
+
+        Podem surgir valores novos: trate os que não conhecer como um aviso geral.
+      enum: [PRICE, DISTANCE, DIETARY, ACCESSIBILITY]
+    RecommendationList:
+      type: object
+      description: |
+        As duas listas vêm da mais para a menos relevante e nunca devem ser misturadas na tela. Nenhuma contém uma
+        experiência que se sabe que contraria uma restrição (BR-REC-001), e a resposta não diz quantas foram eliminadas.
+      required: [matchResultId, suitable, needsConfirmation]
+      properties:
+        matchResultId:
+          description: O resultado que originou a lista.
+          $ref: '#/components/schemas/Id'
+        suitable:
+          type: array
+          description: Atendem às restrições dos dois.
+          items:
+            $ref: '#/components/schemas/Recommendation'
+        needsConfirmation:
+          type: array
+          description: Falta informação para saber se atendem. Nunca as apresente como adequadas.
+          items:
+            $ref: '#/components/schemas/UnconfirmedRecommendation'
+
+    ErrorCode:
+      type: string
+      description: |
+        Identifica o problema para o programa. Os códigos estão explicados em `docs/contracts/error-handling.md`.
+
+        Podem surgir valores novos: trate os que não conhecer pelo `status`.
+      enum:
+        - ALREADY_PARTICIPANT
+        - EMAIL_ALREADY_REGISTERED
+        - EXPERIENCE_NOT_FOUND
+        - IDEMPOTENCY_KEY_IN_USE
+        - INTERNAL_ERROR
+        - INVALID_CREDENTIALS
+        - INVALID_CURSOR
+        - INVALID_REFRESH_TOKEN
+        - INVITATION_EXPIRED
+        - INVITATION_INVALID
+        - MALFORMED_REQUEST
+        - MATCH_RESULT_NOT_FOUND
+        - OWN_PROPOSAL
+        - PRECONDITION_FAILED
+        - PRECONDITION_REQUIRED
+        - PREFERENCES_ALREADY_CONFIRMED
+        - PREFERENCES_INCOMPLETE
+        - PREFERENCES_NOT_CONFIRMED
+        - PROPOSAL_NOT_PENDING
+        - RATE_LIMIT_EXCEEDED
+        - RECOMMENDATIONS_NOT_FOUND
+        - RESET_TOKEN_INVALID
+        - SEARCH_ORIGIN_REQUIRED
+        - SERVICE_UNAVAILABLE
+        - SESSION_NOT_FOUND
+        - SESSION_STATE_CONFLICT
+        - UNAUTHENTICATED
+        - VALIDATION_ERROR
+    FieldErrorCode:
+      type: string
+      description: |
+        O que há de errado com um valor.
+
+        Podem surgir valores novos: trate os que não conhecer como um valor inválido.
+      enum:
+        - REQUIRED
+        - INVALID_FORMAT
+        - OUT_OF_RANGE
+        - UNKNOWN_PROPERTY
+        - UNKNOWN_CATALOG_CODE
+        - UNSUPPORTED_CURRENCY
+        - CURRENCY_MISMATCH
+        - MINIMUM_ABOVE_MAXIMUM
+        - CONSENT_REQUIRED
+    FieldError:
+      type: object
+      required: [pointer, code]
+      properties:
+        pointer:
+          type: string
+          description: |
+            Onde está o problema. No corpo, é um JSON Pointer em forma de fragmento, como `#/budget/kind`. Em um parâmetro,
+            é o nome dele, como `limit`.
+          minLength: 1
+          maxLength: 200
+        code:
+          $ref: '#/components/schemas/FieldErrorCode'
+    ProblemDetails:
+      type: object
+      description: |
+        Erro no formato da RFC 9457. `title` e `detail` são para quem desenvolve, em inglês: o aplicativo escolhe a
+        mensagem da pessoa pelo `code`.
+      required: [type, title, status, code, traceId]
+      properties:
+        type:
+          type: string
+          format: uri-reference
+          description: Identifica o tipo do problema. Corresponde sempre ao mesmo `code`.
+          pattern: ^/problems/[a-z-]+$
+        title:
+          type: string
+          description: Resumo do tipo de problema. Não muda de uma ocorrência para outra.
+          minLength: 1
+          maxLength: 120
+        status:
+          type: integer
+          description: O mesmo código HTTP da resposta.
+          minimum: 400
+          maximum: 599
+        detail:
+          type: string
+          description: |
+            Explicação desta ocorrência. Nunca traz dados de pessoas, credenciais ou detalhes internos.
+          maxLength: 300
+        code:
+          $ref: '#/components/schemas/ErrorCode'
+        traceId:
+          type: string
+          description: Identifica a ocorrência nos registros do servidor.
+          minLength: 1
+          maxLength: 64
+    ValidationProblemDetails:
+      description: Um problema com a lista do que precisa ser corrigido. `errors` só existe nos códigos que a usam.
+      allOf:
+        - $ref: '#/components/schemas/ProblemDetails'
+        - type: object
+          properties:
+            errors:
+              type: array
+              minItems: 1
+              items:
+                $ref: '#/components/schemas/FieldError'

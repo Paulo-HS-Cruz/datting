@@ -48,6 +48,10 @@ jobs:
         run: yarn check --integrity
 
       # From here on every check runs even if another one failed, so one run reports all problems.
+      - name: Check the API contract
+        if: ${{ !cancelled() && steps.ready.outcome == 'success' }}
+        run: yarn contracts:check
+
       - name: Lint
         if: ${{ !cancelled() && steps.ready.outcome == 'success' }}
         run: yarn lint

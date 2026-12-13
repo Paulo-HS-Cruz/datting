@@ -23,11 +23,13 @@
     "test:ci": "yarn workspace mobile test:ci",
     "format": "prettier . --write",
     "format:check": "prettier . --check",
-    "check": "yarn lint && yarn typecheck && yarn format:check && yarn test"
+    "contracts:check": "redocly lint datting@v1 --lint-config=error",
+    "check": "yarn contracts:check && yarn lint && yarn typecheck && yarn format:check && yarn test"
   },
   "devDependencies": {
     "@commitlint/cli": "21.3.0",
     "@commitlint/config-conventional": "21.3.0",
+    "@redocly/cli": "2.88.0",
     "husky": "9.1.7",
     "lint-staged": "17.7.0",
     "prettier": "3.10.2"

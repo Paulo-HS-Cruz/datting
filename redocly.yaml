@@ -1,0 +1,39 @@
+# Validates the API contract. Explained in docs/contracts/versioning.md.
+# Nothing is sent to Redocly: the contract is only read on this machine.
+telemetry: off
+
+apis:
+  datting@v1:
+    root: docs/contracts/openapi.yaml
+
+# The strict version turns every warning into an error, including examples that do not match their schema.
+extends:
+  - recommended-strict
+
+rules:
+  # The contract is not published, so it has no license.
+  info-license: off
+
+  # Every operation needs an error response in the RFC 9457 format.
+  operation-4xx-problem-details-rfc7807: error
+  operation-tag-defined: error
+  operation-singular-tag: error
+  paths-kebab-case: error
+  parameter-description: error
+  component-name-unique: error
+
+  rule/operation-id-camel-case:
+    subject: { type: Operation, property: operationId }
+    message: Use camelCase in operationId.
+    assertions: { defined: true, casing: camelCase }
+
+  # Says whether a pending decision can still change the operation.
+  rule/operation-has-contract-status:
+    subject: { type: Operation, property: x-contract-status }
+    message: Set x-contract-status to approved or preliminary.
+    assertions: { defined: true, enum: [approved, preliminary] }
+
+  rule/property-camel-case:
+    subject: { type: SchemaProperties }
+    message: Use camelCase in property names.
+    assertions: { casing: camelCase }

@@ -6,6 +6,7 @@ Uma alteração está pronta quando todos os itens que se aplicam a ela foram cu
 
 - [ ] Atende ao que foi pedido e nada além disso.
 - [ ] Segue a [arquitetura](../../apps/mobile/docs/architecture/mobile.md) e o [Design System](../../apps/mobile/docs/architecture/design-system.md).
+- [ ] Mudança na comunicação com o backend começou pelo [contrato da API](../contracts/versioning.md#como-alterar-o-contrato).
 - [ ] Não contém credenciais, dados pessoais ou código de depuração.
 - [ ] Não desativa regra de lint, tipo ou teste para passar.
 

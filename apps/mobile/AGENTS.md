@@ -28,7 +28,8 @@ yarn test                                                # run every test once
 yarn test:watch                                          # re-run the tests affected by your changes
 yarn test:coverage                                       # run the tests and write reports to apps/mobile/coverage
 yarn test:ci                                             # non-interactive run for automation
-yarn run check                                           # lint + typecheck + format:check + test, stops at the first failure
+yarn contracts:check                                     # validate docs/contracts/openapi.yaml
+yarn run check                                           # contracts:check + lint + typecheck + format:check + test, stops at the first failure
 ```
 
 Always type `yarn run check`, never `yarn check`: the short form is a Yarn Classic built-in that only verifies the lockfile, so it reports success even when lint, types, formatting or tests are broken.
@@ -48,12 +49,14 @@ apps/mobile/     this app (workspace `mobile`)
   assets/        images
   docs/          architecture and decision records (`adr/`)
 packages/        shared workspaces (none yet)
+docs/contracts/  API contract (`openapi.yaml`) and its rules
 docs/engineering/ environment, Git workflow, CI and definition of done
+docs/product/    vision, glossary, business rules and roadmap
 .github/         CI workflow, Dependabot and pull request template
 .husky/          Git hooks
 ```
 
-Prettier, EditorConfig, Git attributes, lint-staged and Commitlint are configured once, at the repository root. ESLint, TypeScript and Jest are configured in `apps/mobile`. The backend will live in a separate repository — do not add backend code here.
+Prettier, EditorConfig, Git attributes, lint-staged and Commitlint are configured once, at the repository root. ESLint, TypeScript and Jest are configured in `apps/mobile`. The backend will live in a separate repository, `datting-api`, in Java and Spring Boot. Do not add backend code here.
 
 ## Architecture
 
@@ -68,7 +71,16 @@ Read `docs/architecture/mobile.md` before adding a feature, a layer or a top-lev
 - One feature uses another only through its public `index.ts`. Concrete implementations are chosen only in `src/core/` and passed as parameters or props.
 - ESLint enforces the layer, route, `shared` and cycle rules. The others depend on review. If a rule blocks legitimate work, propose changing the rule and the ADR instead of disabling it.
 - No abstraction without a concrete problem: no generic repositories, base classes, pass-through use cases or interfaces with a single trivial use.
-- State library, HTTP client, authentication and backend technology are **open decisions**. Do not pick one without authorization.
+- State library, HTTP client, runtime validation, type generation and token storage are **open decisions**. Do not pick one without authorization.
+
+## API integration
+
+Read `docs/architecture/api-integration.md` before writing anything that talks to the backend. Nothing is implemented yet.
+
+- The contract is `docs/contracts/openapi.yaml`, at the repository root. Never invent a field, a status or an error code: change the contract first.
+- `domain` never imports a DTO. `infrastructure` validates each response at runtime and maps it.
+- Decide by the error `code`, then by `status`. Never show `title` or `detail` to the user.
+- A missing answer arrives as `null`. It never means "no restriction".
 
 ## Domain
 

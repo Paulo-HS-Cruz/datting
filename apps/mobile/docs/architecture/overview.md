@@ -7,8 +7,21 @@ O Datting combina interesses e preferências de duas pessoas para recomendar exp
 | Parte      | Situação                                                                                                            |
 | ---------- | ------------------------------------------------------------------------------------------------------------------- |
 | Aplicativo | Fundação técnica, Design System e domínio inicial prontos em `apps/mobile`. Ainda não há funcionalidade de produto. |
-| Backend    | Não existe. Ficará em outro repositório, em Java ou C# (decisão em aberto).                                         |
-| Integração | Não existe. Este documento registra apenas os princípios que vão orientá-la.                                        |
+| Backend    | Não existe. Ficará em outro repositório, `datting-api`, com a [stack](#stack-do-backend) já aprovada.               |
+| Integração | O [contrato](../../../../docs/contracts/api-conventions.md) está definido. Nenhum dos lados o implementa ainda.     |
+
+### Stack do backend
+
+Aprovada em 12/12/2026. As versões exatas e a compatibilidade entre elas serão verificadas na Etapa 14.
+
+| Assunto             | Escolha                                                                     |
+| ------------------- | --------------------------------------------------------------------------- |
+| Linguagem e build   | Java 25 LTS, Maven com Wrapper                                              |
+| Aplicação           | Spring Boot 4.x, Spring MVC, Jakarta Bean Validation, Spring Security       |
+| Organização         | Monólito modular, com Domain-Driven Design e Clean Architecture sem excesso |
+| Dados               | PostgreSQL, PostGIS, Spring Data JPA, Hibernate, Flyway                     |
+| Testes              | JUnit, Mockito, Testcontainers                                              |
+| Execução e operação | Docker, Docker Compose, GitHub Actions, Actuator, Micrometer                |
 
 ## Objetivos
 
@@ -41,10 +54,12 @@ As linhas tracejadas ainda não existem.
 | Consistência entre as duas pessoas do par |            |    ✔    |
 | Persistência oficial dos dados            |            |    ✔    |
 
-## Princípios da futura integração
+## Princípios da integração
+
+Como cada um se aplica está em [api-integration.md](./api-integration.md).
 
 1. **REST sobre HTTPS com JSON.**
-2. **OpenAPI como contrato.** O contrato é a referência comum aos dois repositórios e permite trabalhar antes de a API estar pronta.
+2. **OpenAPI como contrato.** [openapi.yaml](../../../../docs/contracts/openapi.yaml) é a referência comum aos dois repositórios e muda antes do código.
 3. **DTO separado do modelo interno quando os dois diferem.** A conversão acontece em `infrastructure`. Se o formato for igual e estável, um único tipo basta.
 4. **Validação na fronteira.** Um tipo TypeScript não existe em tempo de execução, então dado externo é verificado antes de entrar no aplicativo.
 5. **Erros consistentes.** Cada adaptador traduz falhas de rede, de contrato e de negócio para erros que a interface entende. Status HTTP não chega às telas.
@@ -54,11 +69,9 @@ As linhas tracejadas ainda não existem.
 
 ## Decisões em aberto
 
-São as técnicas. As de produto estão em [business-rules.md](../../../../docs/product/business-rules.md#decisões-pendentes). Nenhuma deve ser tratada como definida:
+São as técnicas. As de produto estão em [business-rules.md](../../../../docs/product/business-rules.md#decisões-pendentes), e as de autenticação, em [security.md](../../../../docs/contracts/security.md#decisões-técnicas-pendentes). Nenhuma deve ser tratada como definida:
 
-- Linguagem e framework do backend.
-- Onde a combinação de preferências e as recomendações são calculadas.
-- Método de autenticação e biblioteca de armazenamento seguro.
-- Cliente HTTP e geração de código a partir do OpenAPI.
+- Biblioteca de armazenamento seguro dos tokens.
+- Cliente HTTP e ferramenta que gera os tipos a partir do OpenAPI.
 - Biblioteca de validação de dados externos.
 - Gerenciamento de estado compartilhado e remoto. Os critérios estão em [mobile.md](./mobile.md#estado).

@@ -14,16 +14,17 @@ O workflow `.github/workflows/ci.yml` valida cada alteração em Linux, com as v
 
 Há um único job, `Quality`. Ele falha se qualquer etapa falhar.
 
-| Etapa                              | Comando                                              | Detecta                                          |
-| ---------------------------------- | ---------------------------------------------------- | ------------------------------------------------ |
-| Install dependencies               | `yarn install --frozen-lockfile`                     | Lockfile desatualizado na raiz, Node.js errado   |
-| Check that yarn.lock is up to date | `yarn check --integrity`                             | Lockfile desatualizado em qualquer workspace     |
-| Lint                               | `yarn lint`                                          | Erros e avisos do ESLint, limites da arquitetura |
-| Generate route types               | `yarn workspace mobile expo customize tsconfig.json` | Prepara a próxima etapa                          |
-| Typecheck                          | `yarn typecheck`                                     | Erros de tipo e links para rotas inexistentes    |
-| Check formatting                   | `yarn format:check`                                  | Arquivos fora do padrão do Prettier              |
-| Test with coverage                 | `yarn test:ci --coverage`                            | Testes com falha                                 |
-| Check Expo dependencies            | `yarn workspace mobile expo install --check`         | Versões incompatíveis com o SDK                  |
+| Etapa                              | Comando                                              | Detecta                                           |
+| ---------------------------------- | ---------------------------------------------------- | ------------------------------------------------- |
+| Install dependencies               | `yarn install --frozen-lockfile`                     | Lockfile desatualizado na raiz, Node.js errado    |
+| Check that yarn.lock is up to date | `yarn check --integrity`                             | Lockfile desatualizado em qualquer workspace      |
+| Check the API contract             | `yarn contracts:check`                               | Contrato inválido, referências e exemplos errados |
+| Lint                               | `yarn lint`                                          | Erros e avisos do ESLint, limites da arquitetura  |
+| Generate route types               | `yarn workspace mobile expo customize tsconfig.json` | Prepara a próxima etapa                           |
+| Typecheck                          | `yarn typecheck`                                     | Erros de tipo e links para rotas inexistentes     |
+| Check formatting                   | `yarn format:check`                                  | Arquivos fora do padrão do Prettier               |
+| Test with coverage                 | `yarn test:ci --coverage`                            | Testes com falha                                  |
+| Check Expo dependencies            | `yarn workspace mobile expo install --check`         | Versões incompatíveis com o SDK                   |
 
 Decisões que não são óbvias:
 
@@ -41,6 +42,7 @@ Decisões que não são óbvias:
 | Etapa em vermelho                  | Solução comum                                                                        |
 | ---------------------------------- | ------------------------------------------------------------------------------------ |
 | Check that yarn.lock is up to date | Rode `yarn install` e inclua o `yarn.lock` no commit.                                |
+| Check the API contract             | Corrija `docs/contracts/openapi.yaml`. A saída mostra a linha e a regra.             |
 | Check formatting                   | Rode `yarn format`.                                                                  |
 | Check Expo dependencies            | Rode `yarn workspace mobile expo install --fix`, teste o aplicativo e faça o commit. |
 

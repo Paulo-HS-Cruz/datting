@@ -4,13 +4,14 @@ Yarn Classic (1.x) monorepo. The mobile app is the only workspace today: read `a
 
 This file covers what applies to the whole repository. The details are in `docs/engineering/`, and the product is described in `docs/product/`.
 
-| Document                                      | Read it before                                             |
-| --------------------------------------------- | ---------------------------------------------------------- |
-| `docs/engineering/development-environment.md` | changing Node.js, Yarn or anything related to installation |
-| `docs/engineering/git-workflow.md`            | committing, or changing hooks, lint-staged or Commitlint   |
-| `docs/engineering/ci.md`                      | changing `.github/`, or investigating a failure in the CI  |
-| `docs/engineering/definition-of-done.md`      | declaring a task done                                      |
-| `docs/product/`                               | implementing, changing or naming anything from the product |
+| Document                                      | Read it before                                                          |
+| --------------------------------------------- | ----------------------------------------------------------------------- |
+| `docs/engineering/development-environment.md` | changing Node.js, Yarn or anything related to installation              |
+| `docs/engineering/git-workflow.md`            | committing, or changing hooks, lint-staged or Commitlint                |
+| `docs/engineering/ci.md`                      | changing `.github/`, or investigating a failure in the CI               |
+| `docs/engineering/definition-of-done.md`      | declaring a task done                                                   |
+| `docs/contracts/`                             | changing the API contract, or anything the app and the backend exchange |
+| `docs/product/`                               | implementing, changing or naming anything from the product              |
 
 ## Git
 
@@ -18,6 +19,13 @@ This file covers what applies to the whole repository. The details are in `docs/
 - Commit messages and pull request titles follow Conventional Commits: `type(scope): description`. Only `feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`, `build`, `ci`, `chore` and `revert` are allowed.
 - Never bypass a hook to get past a failure: no `--no-verify`, no `HUSKY=0`, no edits to `.husky/` or to the tool configuration for that purpose. Fix the cause.
 - The pre-commit hook reformats staged files, so the commit may differ from what was staged.
+
+## API contract
+
+- `docs/contracts/openapi.yaml` is the only contract with the backend, which will live in another repository. Change it before any code, following `docs/contracts/versioning.md`.
+- **Approved rules only.** Every operation declares `x-contract-status`. An operation without an approved rule goes to `docs/contracts/proposals.md`, never to the contract.
+- Update `docs/contracts/traceability.md` in the same change, and run `yarn contracts:check`. Never turn off a rule in `redocly.yaml` to get past a failure.
+- Examples use fictitious data: no real names, e-mails, tokens or places.
 
 ## Continuous integration
 

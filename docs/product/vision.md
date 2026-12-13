@@ -36,15 +36,17 @@ Há dois fluxos pretendidos. No **individual**, cada participante preenche suas 
 
 ## Capacidades
 
-| Capacidade                                    | Situação                                       |
-| --------------------------------------------- | ---------------------------------------------- |
-| Criar e compartilhar sessões                  | Regras iniciais no domínio. Sem tela nem API.  |
-| Convidar um segundo participante              | Regras definidas. Sem tela nem API.            |
-| Definir interesses, preferências e restrições | Regras definidas. Faltam itens (DP-027).       |
-| Confirmar as preferências usadas na sessão    | Regra no domínio. Sem tela nem API.            |
-| Analisar compatibilidade                      | Documentada como conceito. Sem algoritmo.      |
-| Recomendar experiências                       | Documentada como conceito. Sem fonte de dados. |
-| Escolher uma experiência em conjunto          | Documentada. Os dois precisam aprovar.         |
+| Capacidade                                    | Situação                                           |
+| --------------------------------------------- | -------------------------------------------------- |
+| Criar e compartilhar sessões                  | Regras iniciais no domínio e contrato da API.      |
+| Convidar um segundo participante              | Regras definidas e contrato preliminar da API.     |
+| Definir interesses, preferências e restrições | Contrato preliminar da API. Faltam itens (DP-027). |
+| Confirmar as preferências usadas na sessão    | Regra no domínio e contrato da API.                |
+| Analisar compatibilidade                      | Contrato preliminar da API. Sem algoritmo.         |
+| Recomendar experiências                       | Contrato preliminar da API. Sem fonte de dados.    |
+| Escolher uma experiência em conjunto          | Proposta de contrato. Falta decidir como (DP-035). |
+
+Nenhuma tem tela nem backend. A ordem de entrega está no [roadmap](./roadmap.md).
 
 ## O que o Datting não é
 
