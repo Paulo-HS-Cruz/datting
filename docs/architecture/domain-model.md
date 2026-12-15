@@ -182,7 +182,7 @@ Orçamento, distância, disponibilidade e ambiente podem ser preferência **ou**
 Um `MatchResult` é um registro imutável: se algo muda, gera-se outro. Ele precisa conter:
 
 - os dois participantes e as cópias confirmadas que foram comparadas;
-- os interesses em comum e as divergências;
+- os interesses em comum e as divergências, que nunca são mostradas (BR-PRIVACY-006);
 - as restrições que valem para o encontro, somando as dos dois;
 - a pontuação e as justificativas;
 - a versão da política usada, para explicar depois como se chegou ali.

@@ -73,6 +73,7 @@ As regras são compartilhadas por documento e pelo [contrato da API](../contract
 | Posição de uma pessoa                      | Só a própria pessoa (BR-SEARCH-001)                                 |
 | Lugar de onde a busca parte                | Os dois participantes                                               |
 | Interesses em comum                        | Os dois participantes (BR-PRIVACY-003)                              |
+| Divergências entre os dois                 | Ninguém. Só entram no cálculo (BR-PRIVACY-006)                      |
 
 Implicações que o backend e os contratos precisam respeitar:
 

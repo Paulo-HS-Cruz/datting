@@ -17,12 +17,14 @@ Uma alteração está pronta quando todos os itens que se aplicam a ela foram cu
 - [ ] O comportamento novo ou corrigido tem teste.
 - [ ] Mudança de interface foi vista em execução, nos temas claro e escuro. As plataformas usadas estão no pull request.
 - [ ] A verificação `Quality` passou no pull request.
+- [ ] `git diff --check` não aponta problemas, e `git status` mostra só o que faz parte da mudança.
+- [ ] Toda validação citada foi de fato executada. Script inexistente ou validação que não testa nada não conta como evidência.
 
 ## Registro
 
 - [ ] A documentação afetada foi atualizada.
-- [ ] Decisão arquitetural nova tem ADR.
-- [ ] Riscos, limitações e pendências estão descritos no pull request.
+- [ ] Decisão arquitetural nova tem ADR, e decisão de produto está em [business-rules.md](../product/business-rules.md).
+- [ ] Riscos, limitações e pendências estão descritos no relatório da etapa e no pull request.
 
 ## Etapas
 

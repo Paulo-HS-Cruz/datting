@@ -43,6 +43,12 @@ This file covers what applies to the whole repository. The global specification 
 - Use Yarn only, never npm or pnpm. Commit `yarn.lock` together with the `package.json` that changed.
 - Repository tooling goes in the root: `yarn add --dev --exact -W <package>`. App dependencies go through `expo install`, as described in `apps/mobile/AGENTS.md`.
 
+## Code and configuration
+
+- Never loosen TypeScript `strict`, and never hide a problem with `any`, `@ts-ignore` or `@ts-nocheck`.
+- Do not use a deprecated option or API without writing down why.
+- Do not change configuration outside this repository, such as global Git, Node.js, Yarn or editor settings, without authorization.
+
 ## Before finishing
 
 Run `yarn run check` and report the real result, including failures. Do not type `yarn check`: it is a Yarn Classic built-in that passes even when lint, types, formatting or tests are broken.

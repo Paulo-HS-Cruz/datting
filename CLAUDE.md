@@ -9,7 +9,7 @@ Work happens in numbered stages, and each one starts with a prompt from the proj
 1. Read `docs/PROJECT_MASTER.md`, the global specification (sections 37 to 43 describe the procedure), and the documents the stage touches. Do not assume which stage is next: `docs/product/roadmap.md` is the only record of what is done.
 2. Diagnose before changing anything, then present a plan.
 3. Implement only the authorized scope. Never start the next stage on your own.
-4. Validate with `yarn run check` and the other commands in section 38 of the master. Report the real results, including failures.
+4. Validate with `yarn run check` and whatever else `docs/engineering/definition-of-done.md` asks for. The commands are in `apps/mobile/AGENTS.md`. Report the real results, including failures.
 5. Write the report in the format of section 41 of the master, unless the stage prompt asks for another one. Suggest a commit message.
 6. Stop and wait for authorization.
 

@@ -1234,27 +1234,7 @@ Aguarde autorização para avançar.
 
 ## 38. Validações mobile
 
-Utilize os scripts efetivamente disponíveis.
-
-Comandos esperados:
-
-- yarn lint
-- yarn typecheck
-- yarn format:check
-- yarn test
-- yarn test:ci
-- yarn test:coverage
-- yarn contracts:check
-- yarn run check (o `run` é obrigatório: `yarn check` é um comando interno do Yarn 1, não executa o script e passa mesmo com o projeto quebrado)
-- yarn workspace mobile expo install --check
-- git diff --check
-- git status
-
-Execute Expo Doctor quando relevante.
-
-Não presuma que um script existe sem verificar.
-
-Não considere validações vazias ou sem cobertura efetiva como evidência suficiente.
+Os comandos estão no [AGENTS.md do aplicativo](../apps/mobile/AGENTS.md#commands), e o que cada mudança precisa passar, na [definição de pronto](./engineering/definition-of-done.md). Use `yarn run check`, nunca `yarn check`, e só scripts que existem.
 
 ---
 
@@ -1278,22 +1258,7 @@ Não presuma que ferramentas ainda não implementadas estão disponíveis.
 
 ## 40. Definition of Done
 
-Uma etapa somente poderá ser considerada concluída quando:
-
-- O escopo autorizado estiver implementado.
-- Os requisitos aplicáveis estiverem atendidos.
-- Os testes obrigatórios estiverem aprovados.
-- As verificações de qualidade estiverem aprovadas.
-- A documentação estiver atualizada.
-- Não houver regressões conhecidas introduzidas.
-- As decisões relevantes estiverem documentadas.
-- Os riscos estiverem identificados.
-- As limitações estiverem declaradas.
-- As pendências estiverem registradas.
-- Não houver segredos expostos.
-- Não houver alterações indevidas fora do escopo.
-
-Caso uma validação obrigatória falhe, não declare a etapa concluída.
+Os critérios estão na [definição de pronto](./engineering/definition-of-done.md). Caso uma validação obrigatória falhe, não declare a etapa concluída.
 
 ---
 
@@ -1335,26 +1300,7 @@ Não declare execução de comandos que não foram executados.
 
 ## 42. Restrições permanentes
 
-- Não avance automaticamente para outra etapa.
-- Não execute commits sem autorização.
-- Não execute pushes sem autorização.
-- Não sobrescreva alterações do usuário.
-- Não introduza dependências desnecessárias.
-- Não atualize versões indiscriminadamente.
-- Não utilize configurações depreciadas sem justificativa.
-- Não flexibilize TypeScript strict.
-- Não utilize any para ocultar problemas.
-- Não utilize @ts-ignore ou @ts-nocheck para contornar erros.
-- Não desabilite ESLint.
-- Não desabilite testes.
-- Não esconda falhas de build.
-- Não exponha segredos.
-- Não invente requisitos.
-- Não altere decisões aprovadas sem autorização.
-- Não introduza complexidade especulativa.
-- Não modifique configurações globais sem autorização.
-- Não execute operações destrutivas.
-- Não declare sucesso sem evidências.
+As restrições estão no [AGENTS.md](../AGENTS.md), no [AGENTS.md do aplicativo](../apps/mobile/AGENTS.md) e no [CLAUDE.md](../CLAUDE.md). Em resumo: nada de commit, push, operação destrutiva ou mudança de decisão aprovada sem autorização; nenhum requisito inventado; e nenhuma verificação desativada para esconder uma falha.
 
 ---
 

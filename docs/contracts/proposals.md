@@ -13,13 +13,14 @@ Operações avaliadas que **não fazem parte** de [openapi.yaml](./openapi.yaml)
 | Confirmar o e-mail                         | Não se decidiu se a confirmação é exigida.                                                                                                      | DP-036, Etapa 21                                                       |
 | Processamento em segundo plano             | Matching e recomendações respondem no próprio pedido, o que é mais simples. Só compensa mudar se um fornecedor for lento.                       | Etapa 27                                                               |
 
-Também ficaram fora três informações que o modelo de domínio menciona:
+Também ficaram fora quatro informações que o modelo de domínio menciona:
 
-| Informação                                           | Motivo                                                                                                                               |
-| ---------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
-| Relevância de uma recomendação, em número            | Nenhuma escala foi definida. A ordem da lista já a comunica.                                                                         |
-| Disponibilidade e características de uma experiência | Dependem do que o fornecedor informa (Etapa 27).                                                                                     |
-| Divergências e restrições no resultado do matching   | Mostrar em que os dois divergem diria ao outro o que a pessoa respondeu. Só os interesses em comum foram aprovados (BR-PRIVACY-003). |
+| Informação                                           | Motivo                                                                                                                       |
+| ---------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| Relevância de uma recomendação, em número            | Nenhuma escala foi definida. A ordem da lista já a comunica.                                                                 |
+| Disponibilidade e características de uma experiência | Dependem do que o fornecedor informa (Etapa 27).                                                                             |
+| Divergências no resultado do matching                | Mostrar em que os dois divergem diria ao outro o que a pessoa respondeu. Por isso elas nunca são mostradas (BR-PRIVACY-006). |
+| Restrições no resultado do matching                  | Só os interesses em comum foram aprovados para o resultado (BR-PRIVACY-003).                                                 |
 
 ## Escolha da experiência
 

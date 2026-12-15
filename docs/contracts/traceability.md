@@ -84,6 +84,7 @@ O aplicativo pode antecipar qualquer verificação, mas quem garante é o backen
 | BR-PRIVACY-003 | Cada um vê os interesses em comum                 | `getMatchResult`                              | `MatchResult`                          | -                   | Envia só a interseção. A API não mostra restrições de ninguém. | Aprovada |
 | BR-PRIVACY-004 | Restrições sensíveis nunca são mostradas ao outro | `getRecommendations`                          | `Recommendation`, `UnknownInformation` | -                   | Escreve os textos conforme quem pede                           | Aprovada |
 | BR-PRIVACY-005 | Avisar antes de informar o que pode ser mostrado  | Nenhuma                                       | -                                      | -                   | Nenhuma. O aviso é da tela, e hoje nada é mostrado.            | Inferida |
+| BR-PRIVACY-006 | Divergências nunca são mostradas                  | `getMatchResult`                              | `MatchResult`                          | -                   | Calcula as divergências, mas não as envia                      | Aprovada |
 
 ## Operações sem regra de encontro
 

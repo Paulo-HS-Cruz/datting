@@ -102,6 +102,7 @@ Os estados e as transições estão em [session-lifecycle.md](../architecture/se
 | BR-PRIVACY-003 | Cada participante vê os interesses em comum. As restrições que podem ser mostradas aparecem sem dizer de quem são.   | Confirmada (DP-016) | Documentada |
 | BR-PRIVACY-004 | As restrições alimentares e de acessibilidade filtram as opções, mas nunca são mostradas ao outro participante.      | Confirmada (DP-026) | Documentada |
 | BR-PRIVACY-005 | Antes de informar uma restrição que pode ser mostrada, a pessoa é avisada de que o outro pode deduzir de quem ela é. | Inferida de DP-026  | Documentada |
+| BR-PRIVACY-006 | O matching calcula as divergências entre os dois, mas nunca as mostra a nenhum participante.                         | Confirmada (DP-037) | Documentada |
 
 As implicações estão em [domain.md](../architecture/domain.md#segurança-e-privacidade).
 
@@ -119,7 +120,7 @@ O código ou o modelo segue as hipóteses abertas porque precisava de um ponto d
 
 ## Decisões aprovadas
 
-Aprovadas em 2026-12-12. A regra correspondente é a que vale. Esta tabela registra só de onde ela veio.
+Aprovadas em 2026-12-12, exceto a DP-037, aprovada em 2026-12-14. A regra correspondente é a que vale. Esta tabela registra só de onde ela veio.
 
 | ID     | Pergunta                                                                                    | Decisão                                                                                                                                | Regra                         |
 | ------ | ------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------- |
@@ -147,6 +148,7 @@ Aprovadas em 2026-12-12. A regra correspondente é a que vale. Esta tabela regis
 | DP-024 | Como combinar um orçamento por pessoa com um total? E sem faixa em comum?                   | O total é o dobro do valor por pessoa. Sem faixa em comum, avisar sem mostrar valores.                                                 | BR-BUDGET-004, BR-BUDGET-005  |
 | DP-025 | Como os dois escolhem o lugar, e quem define o raio?                                        | Um propõe e o outro aceita. Vale a menor distância.                                                                                    | BR-SEARCH-002, BR-SEARCH-003  |
 | DP-026 | O outro pode ver uma restrição sensível, se com duas pessoas dá para deduzir de quem ela é? | Não. Ela filtra as opções, mas não é mostrada.                                                                                         | BR-PRIVACY-004                |
+| DP-037 | As divergências entre os dois podem ser mostradas?                                          | Não. São calculadas, mas nenhum dos dois as vê.                                                                                        | BR-PRIVACY-006                |
 
 ## Decisões pendentes
 
