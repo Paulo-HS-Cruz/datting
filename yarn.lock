@@ -2161,10 +2161,10 @@
     invariant "^2.2.4"
     nullthrows "^1.1.1"
 
-"@redocly/cli@2.88.0":
-  version "2.88.0"
-  resolved "https://registry.yarnpkg.com/@redocly/cli/-/cli-2.88.0.tgz#cdba32123034a17f4c608ea59c78981ac1415d37"
-  integrity sha512-Rto7RP7xsSkF9sYgnk8guexZ0e+nhKv9nwe04t4mIffQkxz9Dv4X1fgxwdk4FGTdassBrD2Hr+aFHvor74YfFg==
+"@redocly/cli@2.91.0":
+  version "2.91.0"
+  resolved "https://registry.yarnpkg.com/@redocly/cli/-/cli-2.91.0.tgz#7b8494b41d045e91a8f056d09a01a6449db17078"
+  integrity sha512-3nzMSK2/6Z7xe1DB9auhvpmzVxkdAYlHhNJSvIguMOHhs9nOxv1QPnbYL2M3QKNo1+Q9hWEGMAROCGfaHWL24w==
 
 "@rtsao/scc@^1.1.0":
   version "1.1.0"
