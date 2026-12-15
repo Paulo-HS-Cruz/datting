@@ -47,20 +47,25 @@ apps/mobile/     this app (workspace `mobile`)
   src/shared/    code used by more than one feature: `theme/` and `ui/` (Design System), hooks, types
   tests/         tests for the routes in `app/` and tests that cross modules
   assets/        images
-  docs/          architecture and decision records (`adr/`)
+  docs/          architecture of this app only: modules, navigation, Design System
 packages/        shared workspaces (none yet)
+docs/PROJECT_MASTER.md  global project specification
+docs/product/    vision, glossary, business rules and roadmap
+docs/architecture/ system overview, domain, session lifecycle and API integration
+docs/adr/        architecture decision records
 docs/contracts/  API contract (`openapi.yaml`) and its rules
 docs/engineering/ environment, Git workflow, CI and definition of done
-docs/product/    vision, glossary, business rules and roadmap
 .github/         CI workflow, Dependabot and pull request template
 .husky/          Git hooks
 ```
+
+Documentation paths in this file start at the repository root.
 
 Prettier, EditorConfig, Git attributes, lint-staged and Commitlint are configured once, at the repository root. ESLint, TypeScript and Jest are configured in `apps/mobile`. The backend will live in a separate repository, `datting-api`, in Java and Spring Boot. Do not add backend code here.
 
 ## Architecture
 
-Read `docs/architecture/mobile.md` before adding a feature, a layer or a top-level folder. The reasons are in `docs/adr/0002-mobile-architecture.md`.
+Read `apps/mobile/docs/architecture/mobile.md` before adding a feature, a layer or a top-level folder. The reasons are in `docs/adr/0002-mobile-architecture.md`.
 
 - **Modules:** routes in `app/`, product code in `src/features/<name>/`, code that different features really share in `src/shared/`, composition and cross-cutting mechanisms in `src/core/`. Create a folder only when it has content. `core/` does not exist yet.
 - **Routes stay thin:** read params, pick the screen, hand over dependencies. No business rules, persistence or HTTP.
@@ -77,14 +82,14 @@ Read `docs/architecture/mobile.md` before adding a feature, a layer or a top-lev
 
 Read `docs/architecture/api-integration.md` before writing anything that talks to the backend. Nothing is implemented yet.
 
-- The contract is `docs/contracts/openapi.yaml`, at the repository root. Never invent a field, a status or an error code: change the contract first.
+- The contract is `docs/contracts/openapi.yaml`. Never invent a field, a status or an error code: change the contract first.
 - `domain` never imports a DTO. `infrastructure` validates each response at runtime and maps it.
 - Decide by the error `code`, then by `status`. Never show `title` or `detail` to the user.
 - A missing answer arrives as `null`. It never means "no restriction".
 
 ## Domain
 
-Read `docs/architecture/domain.md` before adding or changing a product rule. The vocabulary is in `docs/product/glossary.md` and the rules in `docs/product/business-rules.md`, both at the repository root.
+Read `docs/architecture/domain.md` before adding or changing a product rule. The vocabulary is in `docs/product/glossary.md` and the rules in `docs/product/business-rules.md`.
 
 - **Only confirmed rules become code.** `BR-` is a rule, `HY-` a hypothesis and `DP-` a product decision, approved or pending. If the work depends on a pending `DP-`, stop and ask. Never pick an answer, not even the suggested one.
 - **Cite the `BR-` identifier** in the test that covers the rule, and update its status in `business-rules.md` in the same change. Never reuse an identifier.
@@ -97,7 +102,7 @@ Read `docs/architecture/domain.md` before adding or changing a product rule. The
 
 ## Design System
 
-Read `docs/architecture/design-system.md` before building or changing any interface. The reasons are in `docs/adr/0003-design-system.md`.
+Read `apps/mobile/docs/architecture/design-system.md` before building or changing any interface. The reasons are in `docs/adr/0003-design-system.md`.
 
 - **Reuse first:** build screens with `Screen`, `AppText`, `Button`, `TextField` and the other components in `src/shared/ui/`. Do not use `Text`, `TextInput` or `ActivityIndicator` from React Native directly in a screen.
 - **Colors** come from `useTheme().colors`, by role. Never write a color value in a component, and never import `palette` outside `src/shared/theme/`.
@@ -129,7 +134,7 @@ Jest 30 with the `jest-expo` preset, plus React Native Testing Library 14 and it
 
 ## Navigation & Routing
 
-Read `docs/architecture/navigation.md` before adding a route or an area. It also lists known traps, such as two routes that share the URL `/`.
+Read `apps/mobile/docs/architecture/navigation.md` before adding a route or an area. It also lists known traps, such as two routes that share the URL `/`.
 
 - Use **Expo Router** for all navigation. Routes live in `app/` — every file there is a screen, `_layout.tsx` files define navigators. Keep non-route code in `src/`, outside `app/`.
 - `@/*` is the only import alias and resolves to `src/*` (`@/shared/ui/Button` → `src/shared/ui/Button`). Use relative paths inside the same folder or feature. It is defined once, in `tsconfig.json`; Metro, Jest and ESLint read it from there.

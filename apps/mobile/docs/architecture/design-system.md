@@ -1,6 +1,6 @@
 # Design System
 
-Base visual do Datting: tokens, temas e componentes próprios, sem biblioteca de interface. Os motivos da escolha estão no [ADR 0003](../adr/0003-design-system.md).
+Base visual do Datting: tokens, temas e componentes próprios, sem biblioteca de interface. Os motivos da escolha estão no [ADR 0003](../../../../docs/adr/0003-design-system.md).
 
 Para ver tudo funcionando, rode `yarn dev:mobile` e abra o catálogo pelo botão da tela de boas-vindas. Ele só existe em desenvolvimento.
 

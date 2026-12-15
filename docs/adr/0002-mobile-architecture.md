@@ -29,7 +29,7 @@ Adotar a **alternativa 3**:
 - O ESLint já instalado verifica a direção das dependências.
 - Diretórios só são criados com conteúdo.
 
-Os detalhes estão em [mobile.md](../architecture/mobile.md).
+Os detalhes estão em [mobile.md](../../apps/mobile/docs/architecture/mobile.md).
 
 **Esta decisão não cobre** biblioteca de estado, cliente HTTP, autenticação, armazenamento nem tecnologia do backend. Esses pontos continuam em aberto e estão listados em [overview.md](../architecture/overview.md#decisões-em-aberto).
 

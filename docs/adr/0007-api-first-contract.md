@@ -46,7 +46,7 @@ Três escolhas de desenho:
 - **Matching e recomendações no próprio pedido**, sem processamento em segundo plano.
 - **Erros pela RFC 9457**, com um `code` estável.
 
-Os detalhes estão em [docs/contracts](../../../../docs/contracts/api-conventions.md) e em [api-integration.md](../architecture/api-integration.md).
+Os detalhes estão em [docs/contracts](../contracts/api-conventions.md) e em [api-integration.md](../architecture/api-integration.md).
 
 ## Justificativa
 

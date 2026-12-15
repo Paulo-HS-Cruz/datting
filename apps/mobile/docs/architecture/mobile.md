@@ -1,6 +1,6 @@
 # Arquitetura do aplicativo
 
-O código é organizado **por funcionalidade**. Dentro de uma funcionalidade, camadas separam regra de negócio, coordenação, integrações e interface, mas só as camadas necessárias são criadas. O contexto do sistema está em [overview.md](./overview.md), e os motivos da escolha, no [ADR 0002](../adr/0002-mobile-architecture.md).
+O código é organizado **por funcionalidade**. Dentro de uma funcionalidade, camadas separam regra de negócio, coordenação, integrações e interface, mas só as camadas necessárias são criadas. O contexto do sistema está em [overview.md](../../../../docs/architecture/overview.md), e os motivos da escolha, no [ADR 0002](../../../../docs/adr/0002-mobile-architecture.md).
 
 ## Estrutura
 
@@ -37,7 +37,7 @@ O que será criado quando houver necessidade:
 
 Não crie pastas vazias para reservar lugar.
 
-Três temas têm documento próprio: [design-system.md](./design-system.md), [navigation.md](./navigation.md) e o domínio, em [domain.md](./domain.md).
+Três temas têm documento próprio: [design-system.md](./design-system.md), [navigation.md](./navigation.md) e o domínio, em [domain.md](../../../../docs/architecture/domain.md).
 
 ## Módulos
 

@@ -28,7 +28,7 @@ Adotar a **alternativa 4**:
 - Os componentes ficam em `src/shared/ui`, em arquivos planos com o teste ao lado.
 - O contraste dos dois temas é verificado por teste automático.
 
-Os detalhes estão em [design-system.md](../architecture/design-system.md).
+Os detalhes estão em [design-system.md](../../apps/mobile/docs/architecture/design-system.md).
 
 ## Justificativa
 

@@ -1,6 +1,6 @@
 # Ciclo de vida da sessão
 
-Os estados de uma `DatingSession`, o que permite passar de um para outro e o que ainda depende de decisão. As regras `BR-`, as hipóteses `HY-` e as decisões `DP-` estão em [business-rules.md](../../../../docs/product/business-rules.md).
+Os estados de uma `DatingSession`, o que permite passar de um para outro e o que ainda depende de decisão. As regras `BR-`, as hipóteses `HY-` e as decisões `DP-` estão em [business-rules.md](../product/business-rules.md).
 
 ```mermaid
 stateDiagram-v2

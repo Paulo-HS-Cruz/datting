@@ -2,10 +2,14 @@
 
 Yarn Classic (1.x) monorepo. The mobile app is the only workspace today: read `apps/mobile/AGENTS.md` before working on it. It has the commands, architecture, design system and testing rules.
 
-This file covers what applies to the whole repository. The details are in `docs/engineering/`, and the product is described in `docs/product/`.
+This file covers what applies to the whole repository. The global specification is `docs/PROJECT_MASTER.md`, the engineering details are in `docs/engineering/`, and the product is described in `docs/product/`. Each document points to the others instead of repeating them.
 
 | Document                                      | Read it before                                                          |
 | --------------------------------------------- | ----------------------------------------------------------------------- |
+| `docs/PROJECT_MASTER.md`                      | starting a stage, or deciding something the other documents do not say  |
+| `docs/product/roadmap.md`                     | assuming which stage is done or comes next: it is the only record       |
+| `docs/architecture/`                          | changing modules, the domain model or how the app talks to the backend  |
+| `docs/adr/`                                   | reversing or contradicting a decision that is already approved          |
 | `docs/engineering/development-environment.md` | changing Node.js, Yarn or anything related to installation              |
 | `docs/engineering/git-workflow.md`            | committing, or changing hooks, lint-staged or Commitlint                |
 | `docs/engineering/ci.md`                      | changing `.github/`, or investigating a failure in the CI               |

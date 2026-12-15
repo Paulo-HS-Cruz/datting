@@ -37,7 +37,7 @@ Adotar a **alternativa 3** nos dois primeiros casos e a **2** no último:
 - O CI é a barreira obrigatória, em um único job chamado `Quality`.
 - Branches curtas a partir da `main`, integradas por squash.
 
-Os detalhes estão em [git-workflow.md](../../../../docs/engineering/git-workflow.md), [ci.md](../../../../docs/engineering/ci.md) e [development-environment.md](../../../../docs/engineering/development-environment.md).
+Os detalhes estão em [git-workflow.md](../engineering/git-workflow.md), [ci.md](../engineering/ci.md) e [development-environment.md](../engineering/development-environment.md).
 
 ## Justificativa
 

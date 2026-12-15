@@ -1,6 +1,6 @@
 # Integração com a API
 
-Como o aplicativo e o futuro backend usam o contrato de [docs/contracts](../../../../docs/contracts/api-conventions.md). Os motivos estão no [ADR 0007](../adr/0007-api-first-contract.md).
+Como o aplicativo e o futuro backend usam o contrato de [docs/contracts](../contracts/api-conventions.md). Os motivos estão no [ADR 0007](../adr/0007-api-first-contract.md).
 
 > **Nada aqui está implementado.** Não há cliente HTTP, tipos gerados nem backend. O cliente HTTP é a Etapa 20, e o backend começa na Etapa 14.
 
@@ -26,20 +26,20 @@ flowchart LR
 | Domínio      | O conceito e as regras | `domain`, escrito à mão           | A regra muda    |
 | Apresentação | O que a tela mostra    | `presentation`, só se for preciso | A tela muda     |
 
-- **O domínio nunca importa um DTO.** A dependência vai de `infrastructure` para `domain`, como em [mobile.md](./mobile.md).
+- **O domínio nunca importa um DTO.** A dependência vai de `infrastructure` para `domain`, como em [mobile.md](../../apps/mobile/docs/architecture/mobile.md).
 - **Um mapper é uma função comum**, com teste. Não há biblioteca de mapeamento nem classe base.
 - Se os dois formatos forem iguais e estáveis, um tipo só basta. A separação existe onde eles diferem.
 
 ### Onde o contrato e o domínio diferem
 
-| Contrato                                           | Domínio hoje                                    | O que o mapper faz                                                                                             |
-| -------------------------------------------------- | ----------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
-| `DatingSession.guest` é `null` ou um participante  | União de tipos conforme o `status`              | Confere se a combinação é válida. `COLLECTING_PREFERENCES` sem convidado é uma resposta fora do contrato.      |
-| `Id` é um texto                                    | `UserId` e `DatingSessionId`, com marca de tipo | Cria o identificador pela função que o valida                                                                  |
-| `PriceRange` e `Money`                             | `Budget` e `Money`, com marca de tipo           | Usa `createMoney` e `createBudget`                                                                             |
-| `GeoPoint`                                         | `GeoPoint`, com marca de tipo                   | Usa `createGeoPoint`                                                                                           |
-| `createdAt`, `expiresAt`, convite e lugar da busca | Não existem                                     | Entram no domínio quando uma tela precisar                                                                     |
-| `ProblemDetails.code`                              | Códigos de recusa de cada função                | Traduz pela tabela de [error-handling.md](../../../../docs/contracts/error-handling.md#do-domínio-para-o-http) |
+| Contrato                                           | Domínio hoje                                    | O que o mapper faz                                                                                        |
+| -------------------------------------------------- | ----------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
+| `DatingSession.guest` é `null` ou um participante  | União de tipos conforme o `status`              | Confere se a combinação é válida. `COLLECTING_PREFERENCES` sem convidado é uma resposta fora do contrato. |
+| `Id` é um texto                                    | `UserId` e `DatingSessionId`, com marca de tipo | Cria o identificador pela função que o valida                                                             |
+| `PriceRange` e `Money`                             | `Budget` e `Money`, com marca de tipo           | Usa `createMoney` e `createBudget`                                                                        |
+| `GeoPoint`                                         | `GeoPoint`, com marca de tipo                   | Usa `createGeoPoint`                                                                                      |
+| `createdAt`, `expiresAt`, convite e lugar da busca | Não existem                                     | Entram no domínio quando uma tela precisar                                                                |
+| `ProblemDetails.code`                              | Códigos de recusa de cada função                | Traduz pela tabela de [error-handling.md](../contracts/error-handling.md#do-domínio-para-o-http)          |
 
 ### Validação em execução
 
@@ -78,7 +78,7 @@ Orientação para as Etapas 14 a 21. Nenhuma ferramenta Java foi instalada, e as
 | Request e Response DTOs | Um `record` por schema, separado das entidades de domínio e das entidades JPA                                                        |
 | Jakarta Bean Validation | Repete os limites do schema: `maxLength` vira `@Size`, `minimum` vira `@Min`, `pattern` vira `@Pattern`                              |
 | Regras entre campos     | O que o schema não expressa, como BR-BUDGET-001, fica no domínio                                                                     |
-| Erros                   | Um `@RestControllerAdvice`, conforme [error-handling.md](../../../../docs/contracts/error-handling.md#no-backend-java)               |
+| Erros                   | Um `@RestControllerAdvice`, conforme [error-handling.md](../contracts/error-handling.md#no-backend-java)                             |
 | Spring Security         | Protege tudo por padrão e libera só as operações com `security: []`. A participação na sessão é conferida na aplicação, não na rota. |
 
 **Testes de contrato.** Os testes do backend comparam cada resposta real com o schema e o código HTTP declarados. Sem eles, o contrato é só uma intenção. A biblioteca será escolhida na Etapa 18.
@@ -91,4 +91,4 @@ Se a implementação e o contrato discordam, o defeito está na implementação,
 
 ## Compartilhamento
 
-O original fica neste repositório. Versões, tags, cópia no backend e verificação estão em [versioning.md](../../../../docs/contracts/versioning.md#compartilhamento-entre-os-repositórios).
+O original fica neste repositório. Versões, tags, cópia no backend e verificação estão em [versioning.md](../contracts/versioning.md#compartilhamento-entre-os-repositórios).

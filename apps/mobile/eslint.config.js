@@ -28,7 +28,7 @@ module.exports = defineConfig([
     settings: { 'import/resolver': { typescript: { project: `${__dirname}/tsconfig.json` } } },
   },
 
-  // Architecture boundaries, explained in docs/architecture/mobile.md.
+  // Architecture boundaries, explained in apps/mobile/docs/architecture/mobile.md.
   {
     files: ['**/*.{ts,tsx}'],
     rules: {

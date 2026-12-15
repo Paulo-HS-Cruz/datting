@@ -37,7 +37,7 @@ Fonte única das regras do Datting. Cada regra tem um identificador estável, ci
 | BR-SESSION-014 | A sessão é concluída quando os dois aprovam a mesma experiência, e não depois do encontro.                                                             | Confirmada (DP-008, DP-009) | Documentada                                 |
 | BR-SESSION-015 | No fluxo colaborativo, cada participante usa o próprio aparelho.                                                                                       | Confirmada (DP-019)         | Documentada                                 |
 
-Os estados e as transições estão em [session-lifecycle.md](../../apps/mobile/docs/architecture/session-lifecycle.md).
+Os estados e as transições estão em [session-lifecycle.md](../architecture/session-lifecycle.md).
 
 ## Convites
 
@@ -103,7 +103,7 @@ Os estados e as transições estão em [session-lifecycle.md](../../apps/mobile/
 | BR-PRIVACY-004 | As restrições alimentares e de acessibilidade filtram as opções, mas nunca são mostradas ao outro participante.      | Confirmada (DP-026) | Documentada |
 | BR-PRIVACY-005 | Antes de informar uma restrição que pode ser mostrada, a pessoa é avisada de que o outro pode deduzir de quem ela é. | Inferida de DP-026  | Documentada |
 
-As implicações estão em [domain.md](../../apps/mobile/docs/architecture/domain.md#segurança-e-privacidade).
+As implicações estão em [domain.md](../architecture/domain.md#segurança-e-privacidade).
 
 ## Hipóteses
 

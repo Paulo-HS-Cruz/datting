@@ -1,6 +1,6 @@
 # Domínio: módulos e responsabilidades
 
-Como o produto se divide em assuntos, quem responde por cada regra e como o código reflete isso. O vocabulário está no [glossário](../../../../docs/product/glossary.md), as regras em [business-rules.md](../../../../docs/product/business-rules.md), os conceitos em [domain-model.md](./domain-model.md) e os estados em [session-lifecycle.md](./session-lifecycle.md). Os motivos das escolhas estão no [ADR 0006](../adr/0006-domain-model.md).
+Como o produto se divide em assuntos, quem responde por cada regra e como o código reflete isso. O vocabulário está no [glossário](../product/glossary.md), as regras em [business-rules.md](../product/business-rules.md), os conceitos em [domain-model.md](./domain-model.md) e os estados em [session-lifecycle.md](./session-lifecycle.md). Os motivos das escolhas estão no [ADR 0006](../adr/0006-domain-model.md).
 
 ## Módulos
 
@@ -49,7 +49,7 @@ O domínio no aplicativo existe para responder rápido, orientar a interface e r
 
 A compatibilidade e as recomendações são calculadas no backend, porque dependem de respostas que o aplicativo da outra pessoa não pode receber (BR-PRIVACY-001, BR-BUDGET-005).
 
-As regras são compartilhadas por documento e pelo [contrato da API](../../../../docs/contracts/api-conventions.md), não por código. O backend será escrito em Java, então não há pacote TypeScript comum.
+As regras são compartilhadas por documento e pelo [contrato da API](../contracts/api-conventions.md), não por código. O backend será escrito em Java, então não há pacote TypeScript comum.
 
 ### Garantias que o backend precisa implementar
 

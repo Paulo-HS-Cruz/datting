@@ -60,6 +60,6 @@ Nenhuma tem tela nem backend. A ordem de entrega está no [roadmap](./roadmap.md
 | --------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
 | Android e iOS são o produto. A versão web é mantida sem investimento extra. | Decisão do projeto                                                       |
 | Preferências, restrições e localização são privadas por padrão.             | [Regras de privacidade](./business-rules.md#privacidade)                 |
-| O backend é a autoridade sobre autorização, persistência e consistência.    | [overview.md](../../apps/mobile/docs/architecture/overview.md)           |
+| O backend é a autoridade sobre autorização, persistência e consistência.    | [overview.md](../architecture/overview.md)                               |
 | Toda recomendação e pontuação pode ser explicada.                           | Descrição do produto                                                     |
 | A interface segue os critérios de acessibilidade do Design System.          | [design-system.md](../../apps/mobile/docs/architecture/design-system.md) |

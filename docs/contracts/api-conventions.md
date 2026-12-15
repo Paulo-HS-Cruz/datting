@@ -2,16 +2,16 @@
 
 O que vale para todas as operações de [openapi.yaml](./openapi.yaml), o contrato entre o aplicativo e o futuro backend. O contrato vem antes do código: ele é alterado e revisado primeiro, e os dois lados o seguem.
 
-| Documento                                                                    | Responde                                               |
-| ---------------------------------------------------------------------------- | ------------------------------------------------------ |
-| [openapi.yaml](./openapi.yaml)                                               | O que cada operação recebe e devolve                   |
-| [error-handling.md](./error-handling.md)                                     | O que significa cada erro e o que fazer com ele        |
-| [security.md](./security.md)                                                 | Quem pode o quê, e que dados são privados              |
-| [versioning.md](./versioning.md)                                             | Como mudar, validar e compartilhar o contrato          |
-| [traceability.md](./traceability.md)                                         | Que regra de negócio está por trás de cada operação    |
-| [proposals.md](./proposals.md)                                               | O que ficou fora do contrato, e por quê                |
-| [api-integration.md](../../apps/mobile/docs/architecture/api-integration.md) | Como o aplicativo e o backend usam o contrato          |
-| [ADR 0007](../../apps/mobile/docs/adr/0007-api-first-contract.md)            | Por que escolhemos contrato primeiro, OpenAPI 3.1 etc. |
+| Documento                                                | Responde                                               |
+| -------------------------------------------------------- | ------------------------------------------------------ |
+| [openapi.yaml](./openapi.yaml)                           | O que cada operação recebe e devolve                   |
+| [error-handling.md](./error-handling.md)                 | O que significa cada erro e o que fazer com ele        |
+| [security.md](./security.md)                             | Quem pode o quê, e que dados são privados              |
+| [versioning.md](./versioning.md)                         | Como mudar, validar e compartilhar o contrato          |
+| [traceability.md](./traceability.md)                     | Que regra de negócio está por trás de cada operação    |
+| [proposals.md](./proposals.md)                           | O que ficou fora do contrato, e por quê                |
+| [api-integration.md](../architecture/api-integration.md) | Como o aplicativo e o backend usam o contrato          |
+| [ADR 0007](../adr/0007-api-first-contract.md)            | Por que escolhemos contrato primeiro, OpenAPI 3.1 etc. |
 
 ## Situação das operações
 

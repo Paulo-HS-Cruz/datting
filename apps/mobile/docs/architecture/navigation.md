@@ -1,6 +1,6 @@
 # Navegação
 
-A navegação usa só o Expo Router: cada arquivo em `app/` é uma rota. Os motivos das escolhas abaixo estão no [ADR 0004](../adr/0004-navigation-structure.md).
+A navegação usa só o Expo Router: cada arquivo em `app/` é uma rota. Os motivos das escolhas abaixo estão no [ADR 0004](../../../../docs/adr/0004-navigation-structure.md).
 
 ## Rotas atuais
 

@@ -30,7 +30,7 @@ Adotar a **alternativa 3** nos dois casos:
 - `/design-system` existe só quando `__DEV__` é verdadeiro. Em produção, o endereço leva a `/welcome`.
 - As telas, o modal e as abas do template foram removidos.
 
-Os detalhes e a direção futura estão em [navigation.md](../architecture/navigation.md).
+Os detalhes e a direção futura estão em [navigation.md](../../apps/mobile/docs/architecture/navigation.md).
 
 ## Justificativa
 

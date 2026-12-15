@@ -17,12 +17,16 @@ Os repositórios continuam separados: `datting`, com o aplicativo e o contrato, 
 
 Concluída.
 
-| Etapa   | Entrega                                                                                 |
-| ------- | --------------------------------------------------------------------------------------- |
-| 01 a 05 | Fundação do repositório e do aplicativo. Os nomes originais não estão registrados aqui. |
-| 06      | ESLint                                                                                  |
-| 07      | Prettier e padronização do ambiente                                                     |
-| 08      | Infraestrutura de testes automatizados                                                  |
+| Etapa | Entrega                                |
+| ----- | -------------------------------------- |
+| 01    | Repositório e Yarn Workspaces          |
+| 02    | Expo e React Native                    |
+| 03    | Validação das dependências             |
+| 04    | Organização inicial dos diretórios     |
+| 05    | TypeScript strict e aliases            |
+| 06    | ESLint                                 |
+| 07    | Prettier e padronização de arquivos    |
+| 08    | Infraestrutura de testes automatizados |
 
 ## Fase II — Arquitetura Mobile
 
@@ -36,16 +40,16 @@ Concluída.
 
 ## Fase III — Fundação do Backend
 
-A stack está aprovada e resumida em [overview.md](../../apps/mobile/docs/architecture/overview.md#stack-do-backend).
+A stack está aprovada e descrita na [seção 11 da especificação global](../PROJECT_MASTER.md#11-stack-backend-aprovada).
 
-| Etapa | Entrega                                      |
-| ----- | -------------------------------------------- |
-| 14    | Definição da stack backend e ADR tecnológico |
-| 15    | Repositório Java e Spring Boot               |
-| 16    | Arquitetura modular do backend               |
-| 17    | PostgreSQL, PostGIS e migrations             |
-| 18    | Infraestrutura de testes automatizados       |
-| 19    | Git Hooks e CI/CD inicial do backend         |
+| Etapa | Entrega                                      | Escopo                                                                                                           |
+| ----- | -------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| 14    | Definição da stack backend e ADR tecnológico | Verificação de versões, compatibilidade, distribuição do JDK, ambiente local, estratégia de build e documentação |
+| 15    | Inicialização do repositório Java            | Spring Boot, Maven Wrapper, configuração inicial, primeira execução e estrutura básica                           |
+| 16    | Arquitetura modular do backend               | Fronteiras, módulos, dependências, convenções e organização                                                      |
+| 17    | PostgreSQL, PostGIS e migrations             | Docker Compose, configuração local, Flyway, persistência inicial e estratégia de schema                          |
+| 18    | Infraestrutura de testes automatizados       | JUnit, Mockito, Testcontainers, estratégia de testes e cobertura inicial                                         |
+| 19    | Git Hooks e CI/CD inicial do backend         | Qualidade, build, testes e integração contínua                                                                   |
 
 ## Fase IV — Desenvolvimento integrado
 
@@ -65,9 +69,58 @@ A coluna da direita lista o que precisa estar decidido antes de começar. As per
 | 29    | Escolha colaborativa                | DP-035                                                                               |
 | 30    | Histórico de encontros              |                                                                                      |
 
+### Onde cada capacidade entra
+
+**Sugestão, ainda não aprovada.** Liga as capacidades da [seção 7 da especificação global](../PROJECT_MASTER.md#7-capacidades-funcionais) às etapas, para que nenhuma fique sem lugar.
+
+| Capacidade                                                                                                 | Etapa                           |
+| ---------------------------------------------------------------------------------------------------------- | ------------------------------- |
+| Identidade e autenticação                                                                                  | 21                              |
+| Perfil: informações pessoais e configurações de privacidade                                                | 22                              |
+| Perfil: interesses e preferências persistentes                                                             | 23                              |
+| Sessões de encontros: criação, consulta, participação, preferências, confirmação, cancelamento e conclusão | 24                              |
+| Convites                                                                                                   | 25                              |
+| Matching                                                                                                   | 26                              |
+| Recomendações                                                                                              | 27 e 28                         |
+| Localização: área de busca, distância e consultas geoespaciais                                             | 27 e 28                         |
+| Localização: localização do dispositivo e mapas                                                            | Backlog                         |
+| Escolha colaborativa                                                                                       | 29                              |
+| Histórico                                                                                                  | 30. O feedback fica no backlog. |
+| Notificações                                                                                               | Backlog                         |
+
 ## Backlog
 
-As funcionalidades do plano anterior que não aparecem nas fases acima continuam previstas. **A lista delas não está neste repositório** e precisa ser trazida para cá. A mudança de estratégia não eliminou nenhum requisito.
+As funcionalidades do plano anterior que não aparecem nas fases acima continuam previstas. A mudança de estratégia não eliminou nenhum requisito, e a numeração destas etapas será definida no futuro.
+
+- Localização e mapas
+- Detalhes dos estabelecimentos
+- Consultas geoespaciais avançadas
+- Processamento de orçamento
+- Restrições
+- Explicabilidade
+- Feedback
+- Avaliações
+- Gerenciamento de estado remoto
+- Estados de interface
+- Notificações
+- Resiliência
+- Conectividade
+- Segurança
+- Privacidade e LGPD
+- Testes de integração
+- Testes de contrato
+- Testes end-to-end
+- Performance
+- Acessibilidade
+- Observabilidade
+- Containerização
+- Ambientes de execução
+- CI/CD de produção
+- Builds mobile
+- Beta testing
+- Publicação
+- Métricas de produto
+- Evolução contínua
 
 Pendências técnicas das etapas concluídas:
 

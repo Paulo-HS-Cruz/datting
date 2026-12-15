@@ -1,6 +1,6 @@
 # Fluxo de trabalho com Git
 
-Branches curtas a partir da `main`, commits padronizados e integração por pull request. Os motivos estão no [ADR 0005](../../apps/mobile/docs/adr/0005-quality-automation.md).
+Branches curtas a partir da `main`, commits padronizados e integração por pull request. Os motivos estão no [ADR 0005](../adr/0005-quality-automation.md).
 
 ## Branches
 

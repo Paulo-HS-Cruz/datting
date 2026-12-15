@@ -9,6 +9,7 @@ Uma alteração está pronta quando todos os itens que se aplicam a ela foram cu
 - [ ] Mudança na comunicação com o backend começou pelo [contrato da API](../contracts/versioning.md#como-alterar-o-contrato).
 - [ ] Não contém credenciais, dados pessoais ou código de depuração.
 - [ ] Não desativa regra de lint, tipo ou teste para passar.
+- [ ] Não introduz regressão conhecida nem altera arquivos fora do escopo.
 
 ## Verificação
 
@@ -22,3 +23,7 @@ Uma alteração está pronta quando todos os itens que se aplicam a ela foram cu
 - [ ] A documentação afetada foi atualizada.
 - [ ] Decisão arquitetural nova tem ADR.
 - [ ] Riscos, limitações e pendências estão descritos no pull request.
+
+## Etapas
+
+Uma etapa do [roadmap](../product/roadmap.md) só é concluída quando todas as validações obrigatórias passaram e a situação dela foi atualizada no roadmap. Se alguma falhar, a etapa continua aberta. O relatório final segue a [seção 41 da especificação global](../PROJECT_MASTER.md#41-formato-do-relatório-técnico), a menos que o pedido da etapa defina outro formato.
