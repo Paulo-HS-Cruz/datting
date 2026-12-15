@@ -30,13 +30,13 @@ Concluída.
 
 ## Fase II — Arquitetura Mobile
 
-| Etapa | Entrega                        | Situação                                                           |
-| ----- | ------------------------------ | ------------------------------------------------------------------ |
-| 09    | Arquitetura de software mobile | Concluída                                                          |
-| 10    | Design System e navegação      | Concluída                                                          |
-| 11    | Git Hooks e CI/CD inicial      | Concluída. O workflow nunca rodou no GitHub, porque não há remoto. |
-| 12    | Modelagem do domínio           | Concluída                                                          |
-| 13    | Contratos da API               | Concluída                                                          |
+| Etapa | Entrega                        | Situação                                                                  |
+| ----- | ------------------------------ | ------------------------------------------------------------------------- |
+| 09    | Arquitetura de software mobile | Concluída                                                                 |
+| 10    | Design System e navegação      | Concluída                                                                 |
+| 11    | Git Hooks e CI/CD inicial      | Concluída. O CI rodou no GitHub pela primeira vez em 14/12/2026 e passou. |
+| 12    | Modelagem do domínio           | Concluída                                                                 |
+| 13    | Contratos da API               | Concluída                                                                 |
 
 ## Fase III — Fundação do Backend
 
@@ -124,9 +124,9 @@ As funcionalidades do plano anterior que não aparecem nas fases acima continuam
 
 Pendências técnicas das etapas concluídas:
 
-| Pendência                                                              | Origem   |
-| ---------------------------------------------------------------------- | -------- |
-| Criar o repositório no GitHub, rodar o CI e proteger a `main`          | Etapa 11 |
-| Testar no iOS e com leitores de tela                                   | Etapa 10 |
-| Atualizar o Node.js antes do fim do suporte à versão 22, em 30/04/2027 | Etapa 07 |
-| Acompanhar os dois alertas do `minimatch`                              | Etapa 11 |
+| Pendência                                                                                      | Origem   |
+| ---------------------------------------------------------------------------------------------- | -------- |
+| Terminar a [configuração do GitHub](../engineering/ci.md#ao-criar-o-repositório): passos 3 a 5 | Etapa 11 |
+| Testar no iOS e com leitores de tela                                                           | Etapa 10 |
+| Atualizar o Node.js antes do fim do suporte à versão 22, em 30/04/2027                         | Etapa 07 |
+| Acompanhar os dois alertas do `minimatch`                                                      | Etapa 11 |

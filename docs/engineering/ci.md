@@ -2,7 +2,7 @@
 
 O workflow `.github/workflows/ci.yml` valida cada alteração em Linux, com as versões definidas em [development-environment.md](./development-environment.md). Ele só verifica: não gera builds, não publica e não altera o repositório.
 
-> **Situação em 12/12/2026:** o repositório ainda não tem remoto. O workflow foi validado por ferramenta, e seus comandos foram executados em Ubuntu 24.04, mas ele **nunca rodou no GitHub**. Atualize este aviso depois da primeira execução.
+> **Situação em 15/12/2026:** o repositório está no GitHub, e a `main` está protegida. A primeira execução, em 14/12/2026, passou em todas as etapas.
 
 ## Quando roda
 
@@ -95,19 +95,19 @@ Resultado em 12/12/2026: dois alertas moderados, nenhum alto ou crítico. Os doi
 
 ## Configuração no GitHub
 
-Nada abaixo foi feito. Tudo exige permissão de administrador e é manual.
+Tudo exige permissão de administrador e é manual. Cada passo diz se já foi feito.
 
 ### Ao criar o repositório
 
-1. Crie o repositório vazio, configure o remoto e envie a `main`.
-2. Em **Actions**, confira a primeira execução de `CI`.
-3. Em **Settings → Actions → General**, escolha **Read repository contents** em _Workflow permissions_ e ative a exigência de SHA completo nas actions.
-4. Em **Settings → Advanced Security**, ative os alertas e as correções de segurança do Dependabot.
-5. Em **Settings → General → Pull Requests**, deixe só **squash merging**, com o título do pull request como mensagem, e ative a exclusão automática da branch.
+1. Crie o repositório vazio, configure o remoto e envie a `main`. _Feito em 14/12/2026._
+2. Em **Actions**, confira a primeira execução de `CI`. _Feito em 14/12/2026: passou._
+3. Em **Settings → Actions → General**, escolha **Read repository contents** em _Workflow permissions_ e ative a exigência de SHA completo nas actions. _Não confirmado._
+4. Em **Settings → Advanced Security**, ative os alertas e as correções de segurança do Dependabot. _Não confirmado._
+5. Em **Settings → General → Pull Requests**, deixe só **squash merging**, com o título do pull request como mensagem, e ative a exclusão automática da branch. _Não confirmado._
 
 ### Proteção da `main`
 
-Crie uma regra em **Settings → Rules → Rulesets** para a branch padrão:
+Crie uma regra em **Settings → Rules → Rulesets** para a branch padrão. _Feito em 15/12/2026, com o nome **Proteção da main**._
 
 | Regra                                 | Valor                                                            |
 | ------------------------------------- | ---------------------------------------------------------------- |
@@ -121,4 +121,5 @@ Crie uma regra em **Settings → Rules → Rulesets** para a branch padrão:
 
 - `Quality` é o nome do job. Ele só aparece na busca depois da primeira execução do workflow. Se o job for renomeado, a regra passa a esperar por uma verificação que nunca chega.
 - Zero aprovações é intencional enquanto houver uma só pessoa. Com uma segunda, passe para 1.
+- Ao criar a regra, o GitHub preencheu duas opções que a tabela não cita. A regra aceita merge, squash e rebase, mas o histórico linear já bloqueia o merge comum, e o passo 5 deixa só o squash. `require_extra_approval_for_unattributed_changes` veio ativa, e o efeito dela com zero aprovações ainda não foi verificado.
 - **Plano:** regras de branch funcionam em repositórios públicos de qualquer plano. Em repositório privado, exigem GitHub Pro, Team ou Enterprise. Em um privado no plano gratuito, o CI roda e mostra o resultado, mas não impede o merge.
