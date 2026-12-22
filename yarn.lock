@@ -2161,10 +2161,10 @@
     invariant "^2.2.4"
     nullthrows "^1.1.1"
 
-"@redocly/cli@2.91.0":
-  version "2.91.0"
-  resolved "https://registry.yarnpkg.com/@redocly/cli/-/cli-2.91.0.tgz#7b8494b41d045e91a8f056d09a01a6449db17078"
-  integrity sha512-3nzMSK2/6Z7xe1DB9auhvpmzVxkdAYlHhNJSvIguMOHhs9nOxv1QPnbYL2M3QKNo1+Q9hWEGMAROCGfaHWL24w==
+"@redocly/cli@2.97.0":
+  version "2.97.0"
+  resolved "https://registry.yarnpkg.com/@redocly/cli/-/cli-2.97.0.tgz#34373c23adef8e1b6d9fb2e885d1a1cdee8fedcc"
+  integrity sha512-MGfyoK3NsVWIuerJOkQu+noM7ktUufrJgin4o59siQDHNN0kv7OHDDjMA55o6j6k2V9bCkMT+n3EwqExIH5EyA==
 
 "@rtsao/scc@^1.1.0":
   version "1.1.0"
@@ -6951,10 +6951,10 @@ prelude-ls@^1.2.1:
   resolved "https://registry.yarnpkg.com/prelude-ls/-/prelude-ls-1.2.1.tgz#debc6489d7a6e6b0e7611888cec880337d316396"
   integrity sha512-vkcDPrRZo1QZLbn5RLGPpg/WmIQ65qoWWhcGKf/b5eplkkarX0m9z8ppCat4mlOqUsWpyNuYgO3VRyrYHSzX5g==
 
-prettier@3.10.2:
-  version "3.10.2"
-  resolved "https://registry.yarnpkg.com/prettier/-/prettier-3.10.2.tgz#b5cecbafb490b54f749723ca735ee3407a5834c9"
-  integrity sha512-VQGIFOC0JNYLvfT57+Tre9wvgpc1Njx0JcnTDwRD6IFQGPTfPMghvi2A7gSwa/I0emKTK4KpBIN4mWYHyCDNDQ==
+prettier@3.10.3:
+  version "3.10.3"
+  resolved "https://registry.yarnpkg.com/prettier/-/prettier-3.10.3.tgz#8f1122175905f7538bb46dd98520d4c256a97431"
+  integrity sha512-BTnIlluKDaNehpeqxmLdnGWzqQymkp9A7bk0oPcKBeXaTGreVa0Kc/Wmu/T1baKNCbxvDPBVCaRP4ZGCfL16QA==
 
 pretty-format@30.5.1, pretty-format@^30.0.0, pretty-format@^30.4.1:
   version "30.5.1"
